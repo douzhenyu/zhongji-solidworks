@@ -1,0 +1,16 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+data/
+frontend/node_modules/
+frontend/dist/
+tmp/
+.DS_Store
+
+# Local/customer review material — never include in source-control commits.
+CIMC20GP.pdf
+CIMC20GP_26A-00.pdf
+客户的输入文字 (这也是审图时需要校验的点).md
+智能审图.docx
+ques.md
