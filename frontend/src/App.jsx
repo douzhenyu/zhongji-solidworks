@@ -48,13 +48,14 @@ const STATUS = {
   finding: { label: "发现问题", hint: "需要工程师确认" },
   review_required: { label: "待人工复核", hint: "事实已提取，但空间指向或语义仍需工程师确认" },
   not_applicable: { label: "不适用", hint: "当前图纸不存在该检查对象" },
-  unreviewable: { label: "缺少判断依据", hint: "当前 PDF 无法提供外部判断基准" },
+  unreviewable: { label: "缺少判断依据", hint: "已识别部分事实，但字段、覆盖范围或外部基准不足" },
   extraction_failed: { label: "提取失败", hint: "缺页、字段缺失或模型未可靠识别" },
 };
 
 const JOB_STATUS = {
   pending: "待执行", running: "执行中", completed: "已完成", failed: "失败",
-  partial_error: "部分失败", extraction: "正在提取", review: "正在审查",
+  partial_error: "部分失败", queued: "等待开始", preparing: "解析 PDF 和说明书",
+  page_agents: "逐页审图", cross_page: "跨页综合判断", finalizing: "整理审图结果",
 };
 
 const DISPOSITION = {
@@ -279,6 +280,18 @@ function ProgressOverview({ progress }) {
   </div>;
 }
 
+function LiveProgress({ job }) {
+  const progress = typeof job?.progress === "number" ? job.progress : 0;
+  const step = Number(job?.step) || 0;
+  const total = Number(job?.total_steps) || 4;
+  const label = job?.stage_label || JOB_STATUS[job?.stage] || "正在启动";
+  return <div className="progress-overview live-progress" role="status" aria-live="polite">
+    <div className="live-progress-heading"><strong>{label}</strong><span>{step ? `第 ${step}/${total} 步` : "准备中"} · {progress}%</span></div>
+    <progress aria-label="审图进度" value={progress} max="100" />
+    <small>{job?.detail || "正在准备审图任务"}</small>
+  </div>;
+}
+
 function SummaryOverview({ summary }) {
   if (!summary?.headline) return null;
   return <div className="summary-overview"><strong>统一汇总</strong><p>{summary.headline}</p><small>问题 {summary.counts?.finding || 0} · 人工复核 {summary.counts?.review_required || 0} · 待补提取 {summary.counts?.extraction_failed || 0} · 缺少依据 {summary.counts?.unreviewable || 0} · 不适用 {summary.counts?.not_applicable || 0}</small>{summary.extraction_failures?.length ? <small className="failure-summary">提取失败：{summary.extraction_failures.map((item) => `${item.label} ${item.count}`).join(" · ")}</small> : null}</div>;
@@ -383,7 +396,7 @@ export default function App() {
     const body = new FormData(); body.append("pdf_file", file); body.append("user_requirements", userRequirements);
     try {
       const payload = await fetch("/api/reviews", { method: "POST", body }).then(readJson);
-      setFilename(file.name); setReviewId(payload.review_id); setPolling(true);
+      setFilename(file.name); setReviewId(payload.review_id); setJob(payload); setPolling(true);
     } catch (requestError) { setError(requestError.message); setBusy(false); }
   }
 
@@ -433,11 +446,11 @@ export default function App() {
         <div className="page-control"><input aria-label="当前页" value={pageNumber} onChange={(event) => setPageNumber(Math.min(pageCount || 1, Math.max(1, Number(event.target.value) || 1)))} /> / {pageCount || "—"}</div>
         <button type="button" aria-label="下一页" onClick={() => setPageNumber((page) => Math.min(pageCount || 1, page + 1))}><Icon name="right" /></button><span className="divider" />
         <button type="button" aria-label="缩小" onClick={() => setZoom((value) => Math.max(.5, value - .1))}><Icon name="minus" /></button><span>{Math.round(zoom * 100)}%</span><button type="button" aria-label="放大" onClick={() => setZoom((value) => Math.min(2, value + .1))}><Icon name="plus" /></button>
-        {busy ? <span className="progress-label">{JOB_STATUS[job?.stage] || job?.stage || "正在启动"} · {progressValue}%</span> : null}
+        {busy ? <span className="progress-label">{job?.stage_label || JOB_STATUS[job?.stage] || "正在启动"} · {progressValue}%</span> : null}
       </div>
       {pdfUrl ? <PdfViewer url={pdfUrl} pageNumber={pageNumber} zoom={zoom} evidence={evidence?.page === pageNumber ? evidence : null} onPageCount={setPageCount} /> : <div className="viewer-empty">上传 PDF 后在这里查看文档和图纸</div>}</main>
       <aside className="inspector"><div className="inspector-scroll"><div className="inspector-header"><h2>审图结果</h2><span>{busy ? `处理中 · ${progressValue}%` : `${checks.length} 项`}</span></div>
-        <SummaryOverview summary={result?.summary} />
+        {busy ? <LiveProgress job={job} /> : <SummaryOverview summary={result?.summary} />}
         <div className="status-tabs"><button className={filter === "all" ? "active" : ""} onClick={() => setFilter("all")} type="button">全部 {checks.length}</button>{Object.entries(STATUS).map(([key, meta]) => <button className={`${filter === key ? "active" : ""} ${key}`} key={key} onClick={() => setFilter(key)} type="button">{meta.label} {counts[key] || 0}</button>)}</div>
         <div className="result-columns"><section className="result-list-pane"><h3>检查项</h3><div className="check-list">{Object.entries(grouped).map(([section, items]) => <section className="check-group" key={section}><div className="check-group-title"><strong>{section}</strong><span>{items.length} 项</span></div>{items.map((check) => <button className={check.check_id === selected?.check_id ? "selected" : ""} key={check.check_id} type="button" onClick={() => chooseCheck(check)}><span className={`status-dot ${check.status}`} /><span><strong>{check.title}</strong><small>{check.check_id} · {DISPOSITION[check.user_disposition] || check.user_disposition}</small></span><Icon name="right" size={17} /></button>)}</section>)}</div></section>
           <section className="result-detail-pane"><h3>详细说明</h3><CheckDetail check={selected} onEvidence={(item) => { setEvidence(item); setPageNumber(item.page); }} onDisposition={setDisposition} /></section></div>

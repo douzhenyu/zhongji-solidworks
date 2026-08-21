@@ -17,6 +17,7 @@ const waitForServer = async () => {
 
 let browser;
 let submittedBody = "";
+let jobPoll = 0;
 try {
   await waitForServer();
   const pdf = await readFile(sample);
@@ -47,7 +48,11 @@ try {
       return route.fulfill({ json: checks[1] });
     }
     if (path.endsWith("/results")) return route.fulfill({ json: { run_mode: "fixture", metadata: { rule_version: "test", profile: { specification_pages: [1], drawings: [] } }, summary: { headline: "统一汇总测试", counts: { finding: 1, review_required: 1, extraction_failed: 1, unreviewable: 1, not_applicable: 1 } }, checks } });
-    if (path === "/api/reviews/review-1") return route.fulfill({ json: { status: "completed", progress: 100, result_available: true } });
+    if (path === "/api/reviews/review-1") {
+      jobPoll += 1;
+      if (jobPoll === 1) return route.fulfill({ json: { status: "running", stage: "page_agents", stage_label: "逐页审图", detail: "已完成 3/7 个页面 Agent", progress: 41, step: 2, total_steps: 4, result_available: false } });
+      return route.fulfill({ json: { status: "completed", stage: "completed", stage_label: "审图完成", progress: 100, step: 4, total_steps: 4, result_available: true } });
+    }
     return route.fulfill({ json: { reviews: [] } });
   });
   await page.goto(baseUrl);
@@ -60,6 +65,9 @@ try {
   await page.setInputFiles('input[type="file"]', sample);
   await page.getByLabel("用户确定性要求 可选").fill("外漆颜色为 RAL 5010");
   await page.getByRole("button", { name: "上传并开始审图" }).click();
+  await page.getByRole("status").getByText("逐页审图", { exact: true }).waitFor();
+  await page.getByRole("status").getByText("第 2/4 步 · 41%", { exact: true }).waitFor();
+  await page.getByRole("status").getByText("已完成 3/7 个页面 Agent", { exact: true }).waitFor();
   await page.getByRole("button", { name: "全部 40" }).waitFor();
   await page.getByText("统一汇总测试", { exact: true }).waitFor();
   await page.getByText("说明书", { exact: true }).waitFor();

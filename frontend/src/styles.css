@@ -124,6 +124,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 .failure-summary { display: block; margin-top: 4px; }
 .progress-overview { border-bottom: 1px solid var(--border); font-size: 11px; }
 .progress-overview progress { width: 100%; height: 6px; margin: 8px 0; accent-color: var(--blue); }
+.live-progress { background: #f5f8ff; }
+.live-progress-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.live-progress-heading strong { color: var(--blue); font-size: 12px; }
+.live-progress-heading span, .live-progress small { color: var(--muted); font-size: 10px; }
 .stage-chips { display: flex; flex-wrap: wrap; gap: 5px; }
 .stage-chips span { padding: 3px 7px; border: 1px solid var(--border); border-radius: 999px; color: var(--muted); background: #fff; font-size: 10px; }
 .stage-chips .completed { border-color: #b9ddc6; color: var(--pass); background: #eef9f2; }

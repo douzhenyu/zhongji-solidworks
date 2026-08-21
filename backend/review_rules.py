@@ -31,16 +31,18 @@ REQUIRED_ATTRIBUTES = {
     "C01": ("general.drawing_no", "door_end.drawing_no", "door_end.revision", "side.drawing_no", "side.revision", "front_end.drawing_no", "front_end.revision", "underframe.drawing_no", "underframe.revision", "roof.drawing_no", "roof.revision", "marking.drawing_no", "marking.revision"),
     "C09": ("external_length", "external_width", "external_height", "internal_length", "internal_width", "internal_height", "volume"),
     "C10": ("tare", "stacking_test_load", "floor_strength"),
+    "C13": ("front_corner_reinforcement.count", "rear_corner_reinforcement.count", "top_side_rope_ring.count", "bottom_side_rope_ring.count"),
     "C14": ("door_hinge.spec", "door_rope.spec", "door_seal_rivet.spec"),
     "C22": ("top_side_rope_ring.layout", "ventilator_layout"),
     "C24": ("front_corner_reinforcement.count", "front_corner_reinforcement.spec"),
-    "C32": ("door_panel_wave", "ventilator_layout"),
+    "C32": ("four_views.layout_signature", "four_views.coverage_complete", "door_panel_wave", "ventilator_layout"),
     "C35": ("max_gross", "tare", "payload"),
 }
 VISUAL_ATTRIBUTES = {
     "C17": {"door_hinge.sealant_target_valid"},
     "C18": {"weld_symbol.endpoint_state"},
     "C20": {"ventilator.sealant_callout_present"},
+    "C21": {"ventilator.fastener_sealant_callout_present"},
     "C26": {"front_floor_support.sealant_target_valid"},
     "C31": {"roof.forming_type"},
 }
@@ -100,6 +102,12 @@ def _annotate_extraction_failures(
         elif missing_pages:
             code, roles, retryable, pages = "missing_page", missing_pages, False, []
             next_action = f"补充包含{'、'.join(ROLE_LABELS[role] for role in roles)}的完整 PDF 后重新审图。"
+        elif low and check.get("evidence"):
+            check["status"] = "review_required"
+            continue
+        elif check.get("evidence"):
+            check["status"] = "unreviewable"
+            continue
         elif low:
             code, retryable = "low_confidence", True
             roles = sorted({fact["role"] for fact in low})
@@ -212,6 +220,10 @@ def evaluate_checks(
                 "warranty.self_adhesive_film_decal_years",
             }
             evidence = [_evidence(fact) for fact in relevant]
+            conflict = values.get("warranty.self_adhesive_film_decal_years_conflict")
+            if conflict:
+                checks.append({**base, "status": "review_required", "reason": f"商标自粘膜质保年限原文存在文字与数字冲突：{conflict['value']}，需要人工确认", "confidence": conflict["confidence"], "evidence": evidence})
+                continue
             if not required <= values.keys():
                 checks.append({**base, "status": "extraction_failed", "reason": "未完整区分油漆、结构/材料缺陷和商标自粘膜三类质保年限", "evidence": evidence})
                 continue
@@ -533,18 +545,14 @@ def evaluate_checks(
                 checks.append({**base, "status": "pass", "reason": f"可明确映射的 WIDE CROSSMEMBER（{actual['wide_crossmember.drawing_no']['value']}）、CROSSMEMBER（{actual['crossmember.drawing_no']['value']}）和 WIDE CROSSMEMBER WEB（{actual['wide_crossmember_web.drawing_no']['value']}）均已定位同页尺寸箭头，标注板厚与各自 BOM SPEC. 一致；未识别到直接命名的 SHORT WIDE CROSSMEMBER，不做名称猜测", "confidence": confidence, "evidence": evidence})
             continue
         if definition["check_id"] == "C30":
-            relevant = [fact for fact in facts if fact["check_id"] == "C30" and fact["role"] in {"specification", "front_end", "underframe"}]
+            relevant = [fact for fact in facts if fact["check_id"] == "C30" and fact["role"] in {"specification", "underframe"}]
             evidence = [_evidence(fact) for fact in relevant]
             by_role = {
                 role: {fact["attribute"]: fact for fact in relevant if fact["role"] == role}
-                for role in ("specification", "front_end", "underframe")
+                for role in ("specification", "underframe")
             }
             required = {
                 "specification": {"floor_screw.spec", "floor_screw.end_row_count", "floor_screw.other_row_count"},
-                "front_end": {
-                    "front_floor_support.left.present", "front_floor_support.left.material",
-                    "front_floor_support.right.present", "front_floor_support.right.material",
-                },
                 "underframe": {
                     "floor_screw.spec", "floor_screw.total_quantity",
                     "floor_screw.end_row_count", "floor_screw.other_row_count",
@@ -553,15 +561,16 @@ def evaluate_checks(
                     "front_end.screw_overlaps_right_support",
                 },
             }
-            missing_pages = [role for role in ("front_end", "underframe") if role not in drawing_roles]
+            missing_pages = ["underframe"] if "underframe" not in drawing_roles else []
             missing = [f"{role}.{attribute}" for role, attributes in required.items() for attribute in attributes if attribute not in by_role[role]]
             confidence = min((fact["confidence"] for fact in relevant), default=0.0)
             if missing_pages or missing:
                 layout_ready = all(attribute in by_role["specification"] for attribute in {"floor_screw.spec", "floor_screw.end_row_count", "floor_screw.other_row_count"}) and all(attribute in by_role["underframe"] for attribute in {"floor_screw.spec", "floor_screw.total_quantity", "floor_screw.end_row_count", "floor_screw.other_row_count"})
-                supports_ready = all(attribute in by_role["front_end"] for attribute in {"front_floor_support.left.present", "front_floor_support.left.material", "front_floor_support.right.present", "front_floor_support.right.material"})
                 avoidance_missing = any(attribute.endswith(("screw_pattern_modified_near_corners", "screw_overlaps_left_support", "screw_overlaps_right_support")) for attribute in missing)
-                if not missing_pages and layout_ready and supports_ready and avoidance_missing:
-                    reason = "地板钉规格及端排 6/普通排 4 的排布已核实，前端图也确认左右 PP FLOOR SUPPORT；但底架图未提取到足够的角部禁布区和最近钉位空间证据，塑料角撑避让待人工复核"
+                if not missing_pages and layout_ready and avoidance_missing:
+                    end_count = by_role["specification"]["floor_screw.end_row_count"]["value"]
+                    other_count = by_role["specification"]["floor_screw.other_row_count"]["value"]
+                    reason = f"已识别：说明书和底架图中的地板钉规格、端排 {end_count} 颗/普通排 {other_count} 颗。未识别/缺少：底架图前端塑料角撑禁布边界与最近钉位的同页空间证据，无法判断是否避让"
                 else:
                     detail = ", ".join(missing or missing_pages)
                     reason = f"缺少地板钉排布或塑料角撑避让事实：{detail}"
@@ -569,7 +578,7 @@ def evaluate_checks(
                 continue
             used = [by_role[role][attribute] for role, attributes in required.items() for attribute in attributes]
             if any(fact["confidence"] < threshold or not fact["attribute"] for fact in used):
-                checks.append({**base, "status": "extraction_failed", "reason": "地板钉尺寸链、PP 支撑或前端禁布区域识别置信度不足", "confidence": confidence, "evidence": evidence})
+                checks.append({**base, "status": "extraction_failed", "reason": "地板钉尺寸链或底架前端禁布区域识别置信度不足", "confidence": confidence, "evidence": evidence})
                 continue
 
             normalize_token = lambda value: re.sub(r"[^A-Z0-9]", "", str(value).upper())
@@ -580,10 +589,6 @@ def evaluate_checks(
             if normalize_token(by_role["specification"]["floor_screw.spec"]["value"]) != normalize_token(by_role["underframe"]["floor_screw.spec"]["value"]):
                 problems.append("floor_screw.spec")
             for side in ("left", "right"):
-                if by_role["front_end"][f"front_floor_support.{side}.present"]["value"] is not True:
-                    problems.append(f"front_floor_support.{side}.present")
-                if normalize_token(by_role["front_end"][f"front_floor_support.{side}.material"]["value"]) != "PP":
-                    problems.append(f"front_floor_support.{side}.material")
                 if by_role["underframe"][f"front_end.screw_overlaps_{side}_support"]["value"] is not False:
                     problems.append(f"front_end.screw_overlaps_{side}_support")
             if by_role["underframe"]["front_end.screw_pattern_modified_near_corners"]["value"] is not True:
@@ -593,7 +598,9 @@ def evaluate_checks(
                 checks.append({**base, "status": "finding", "reason": f"地板钉排布或前端塑料角撑避让不符合要求：{', '.join(problems)}", "confidence": confidence, "evidence": evidence})
             else:
                 quantity = by_role["underframe"]["floor_screw.total_quantity"]["value"]
-                checks.append({**base, "status": "pass", "reason": f"地板钉规格 M8×45×Φ16(head)，端排 6 颗、普通排 4 颗，与说明书一致（BOM 总量 {quantity}）；前端图确认左右均为 PP FLOOR SUPPORT，底架前端采用角部特殊排布，未发现钉位落入左右支撑禁布区域", "confidence": confidence, "evidence": evidence})
+                end_count = by_role["specification"]["floor_screw.end_row_count"]["value"]
+                other_count = by_role["specification"]["floor_screw.other_row_count"]["value"]
+                checks.append({**base, "status": "pass", "reason": f"地板钉规格与说明书一致，端排 {end_count} 颗、普通排 {other_count} 颗（BOM 总量 {quantity}）；底架前端采用角部特殊排布，同页证据未发现钉位落入左右塑料角撑禁布区域", "confidence": confidence, "evidence": evidence})
             continue
         if definition["check_id"] == "C37":
             relevant = [fact for fact in facts if fact["check_id"] == "C37" and fact["role"] in {"specification", "general", "marking"}]

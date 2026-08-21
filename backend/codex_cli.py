@@ -12,6 +12,39 @@ class CodexCliError(RuntimeError):
     pass
 
 
+_BBOX_SCHEMA = {
+    "type": "object",
+    "properties": {name: {"type": "number", "minimum": 0, "maximum": 1} for name in ("x", "y", "width", "height")},
+    "required": ["x", "y", "width", "height"],
+    "additionalProperties": False,
+}
+
+_EVIDENCE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "page": {"type": "integer", "minimum": 1},
+        "role": {"type": "string", "enum": ["specification", "general", "door_end", "side", "front_end", "underframe", "roof", "marking"]},
+        "source_text": {"type": "string"},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "bbox": _BBOX_SCHEMA,
+    },
+    "required": ["page", "role", "source_text", "confidence", "bbox"],
+    "additionalProperties": False,
+}
+
+_JUDGEMENT_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "check_id": {"type": "string", "pattern": "^C(?:0[1-9]|[1-3][0-9]|40)$"},
+        "status": {"type": "string", "enum": ["pass", "finding", "review_required", "not_applicable", "extraction_failed", "unreviewable"]},
+        "reason": {"type": "string"},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "evidence": {"type": "array", "items": _EVIDENCE_SCHEMA},
+    },
+    "required": ["check_id", "status", "reason", "confidence", "evidence"],
+    "additionalProperties": False,
+}
+
 PAGE_SCHEMA = {
     "type": "object",
     "properties": {
@@ -29,29 +62,24 @@ PAGE_SCHEMA = {
                     "present": {"type": "boolean"},
                     "confidence": {"type": "number", "minimum": 0, "maximum": 1},
                     "source_text": {"type": "string"},
-                    "bbox": {
-                        "type": "object",
-                        "properties": {name: {"type": "number", "minimum": 0, "maximum": 1} for name in ("x", "y", "width", "height")},
-                        "required": ["x", "y", "width", "height"],
-                        "additionalProperties": False,
-                    },
+                    "bbox": _BBOX_SCHEMA,
                 },
                 "required": ["check_id", "attribute", "value", "unit", "present", "confidence", "source_text", "bbox"],
                 "additionalProperties": False,
             },
         },
+        "judgements": {"type": "array", "items": _JUDGEMENT_SCHEMA},
     },
-    "required": ["role", "title", "observations"],
+    "required": ["role", "title", "observations", "judgements"],
     "additionalProperties": False,
 }
 
-SUMMARY_SCHEMA = {
+CROSS_PAGE_SCHEMA = {
     "type": "object",
     "properties": {
-        "issue_order": {"type": "array", "items": {"type": "string", "pattern": "^C(?:0[1-9]|[1-3][0-9]|40)$"}},
-        "blocked_order": {"type": "array", "items": {"type": "string", "pattern": "^C(?:0[1-9]|[1-3][0-9]|40)$"}},
+        "results": {"type": "array", "items": _JUDGEMENT_SCHEMA},
     },
-    "required": ["issue_order", "blocked_order"],
+    "required": ["results"],
     "additionalProperties": False,
 }
 
@@ -98,5 +126,5 @@ class CodexCliClient:
     def complete_json(self, prompt: str, jpeg: bytes, label: str) -> dict:
         return self._run(f"{prompt}\nIMAGE LABEL: {label}", PAGE_SCHEMA, jpeg)
 
-    def complete_text_json(self, prompt: str) -> dict:
-        return self._run(prompt, SUMMARY_SCHEMA)
+    def complete_cross_page_json(self, prompt: str) -> dict:
+        return self._run(prompt, CROSS_PAGE_SCHEMA)

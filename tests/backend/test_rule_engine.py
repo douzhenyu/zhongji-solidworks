@@ -3,7 +3,7 @@ from __future__ import annotations
 import unittest
 
 from backend.checks import CHECKS
-from backend.codex_cli import SUMMARY_SCHEMA
+from backend.codex_cli import CROSS_PAGE_SCHEMA
 from backend.matrix_engine import execute_matrix_rule
 from backend.rule_engine import run_rule
 
@@ -32,9 +32,9 @@ class RuleEngineTests(unittest.TestCase):
         self.assertEqual(run_rule("range", {"minimum": 1, "maximum": 2}, 1.5), "review_required")
         self.assertEqual(run_rule("set_membership", "ABS", "A"), "review_required")
 
-    def test_summary_schema_matches_sorting_agent_contract(self) -> None:
-        self.assertEqual(set(SUMMARY_SCHEMA["properties"]), {"issue_order", "blocked_order"})
-        self.assertEqual(set(SUMMARY_SCHEMA["required"]), {"issue_order", "blocked_order"})
+    def test_cross_page_schema_matches_agent_contract(self) -> None:
+        self.assertEqual(set(CROSS_PAGE_SCHEMA["properties"]), {"results"})
+        self.assertEqual(set(CROSS_PAGE_SCHEMA["required"]), {"results"})
 
     def test_rule_matrix_contract_is_executable(self) -> None:
         required = {"type", "expected_source", "actual_source", "normalizer", "applicability", "missing_expected", "missing_actual", "severity"}

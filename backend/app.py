@@ -61,12 +61,15 @@ def _load_job(review_id: str) -> dict | None:
 def run_review(review_id: str, filename: str, user_requirements: str = "") -> None:
     directory = DATA_DIR / review_id
     try:
-        _update_job(review_id, status="running", stage="extracting", progress=10)
-        result = ReviewPipeline().run(directory / "original.pdf", filename, user_requirements)
+        _update_job(review_id, status="running", stage="preparing", stage_label="准备审图", detail="正在启动审图任务", progress=1, step=1, total_steps=4)
+        result = ReviewPipeline().run(
+            directory / "original.pdf", filename, user_requirements,
+            progress_callback=lambda progress: _update_job(review_id, status="running", **progress),
+        )
         _write_json(directory / "result.json", result)
-        _update_job(review_id, status="completed", stage="completed", progress=100, result_available=True)
+        _update_job(review_id, status="completed", stage="completed", stage_label="审图完成", detail="40 项检查结果已生成", progress=100, step=4, total_steps=4, result_available=True)
     except Exception as exc:
-        _update_job(review_id, status="failed", stage="failed", progress=100, error=str(exc))
+        _update_job(review_id, status="failed", stage="failed", stage_label="审图失败", detail="任务未能完成", progress=100, error=str(exc))
 
 
 @app.get("/api/health")
@@ -90,7 +93,11 @@ async def submit_review(background_tasks: BackgroundTasks, pdf_file: UploadFile 
     filename = pdf_file.filename or "drawing.pdf"
     (directory / "original.pdf").write_bytes(data)
     _write_json(directory / "meta.json", {"review_id": review_id, "filename": filename, "user_requirements": user_requirements, "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds")})
-    job = {"review_id": review_id, "filename": filename, "status": "queued", "stage": "queued", "progress": 0, "result_available": False}
+    job = {
+        "review_id": review_id, "filename": filename, "status": "queued", "stage": "queued",
+        "stage_label": "等待开始", "detail": "任务已进入队列", "progress": 0, "step": 0,
+        "total_steps": 4, "result_available": False,
+    }
     with LOCK:
         JOBS[review_id] = job
         _write_json(directory / "job.json", job)
