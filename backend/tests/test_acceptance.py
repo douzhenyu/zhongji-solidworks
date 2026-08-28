@@ -269,6 +269,38 @@ class TestAC07Sha256Anchor:
             assert start.status_code == 409, start.text
 
 
+class TestBareFilenameResolution:
+    """OPC flow: browser cannot provide absolute paths, bare filenames must be
+    resolved under DATA_DIR (regression for register_files fallback)."""
+
+    def test_bare_filename_resolved_via_data_dir(self):
+        files = [
+            {"kind": "pdf", "path": "000A22G1B_底架装配_21A-00_api.pdf"},
+            {"kind": "api_json", "path": "000A22G1B_底架装配_21A-00_api.json"},
+            {"kind": "spatial", "path": "000A22G1B_底架装配_21A-00_spatial.json"},
+            {"kind": "docx", "path": "CIMC20-21A.docx"},
+        ]
+        with TestClient(app) as client:
+            resp = client.post(
+                "/api/v1/projects",
+                json={"name": "qa-bare-filename", "customer_inputs": _customer_inputs(), "files": files},
+            )
+            assert resp.status_code == 201, resp.text
+            pid = resp.json()["data"]["id"]
+            stored = client.get(f"/api/v1/projects/{pid}").json()["data"]["project"]["files"]
+            assert len(stored) == 4, stored
+
+    def test_unknown_bare_filename_rejected_4001(self):
+        files = [{"kind": "api_json", "path": "不存在的文件_api.json"}]
+        with TestClient(app) as client:
+            resp = client.post(
+                "/api/v1/projects",
+                json={"name": "qa-unknown-file", "customer_inputs": _customer_inputs(), "files": files},
+            )
+            assert resp.status_code == 400, resp.text
+            assert resp.json()["code"] == 4001, resp.text
+
+
 class TestAC08SpatialMissingDowngrade:
     def test_spatial_dependent_rule_downgrades_warning_not_fail(self, no_spatial_pid):
         with TestClient(app) as client:

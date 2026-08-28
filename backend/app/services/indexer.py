@@ -16,6 +16,7 @@ from pathlib import Path
 import ijson
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.logging import get_logger
 from app.models import ApiProp, Project, ProjectFile, SpatialComponent, utcnow
 from app.schemas.common import ApiError
@@ -68,7 +69,15 @@ def register_files(
     rows: list[ProjectFile] = []
     seen: set[str] = set()
     for item in file_inputs:
-        path = str(Path(item.path).resolve())
+        # Resolve: absolute path used as-is; bare filename / relative path
+        # is looked up under the configured data dir first (OPC local setup,
+        # browser cannot provide absolute paths).
+        candidate = Path(item.path)
+        if not candidate.is_absolute():
+            alt = settings.data_dir / item.path
+            if alt.is_file():
+                candidate = alt
+        path = str(candidate.resolve())
         if not Path(path).is_file():
             raise ApiError(4001, f"文件不存在: {item.path}")
         key = f"{item.kind}:{path}"
