@@ -1,0 +1,35 @@
+{
+  "name": "zhongji-audit-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "中集集装箱智能审图系统 MVP 前端（Next.js 14 App Router，浅色优先）",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "gen:types": "openapi-typescript ../docs/decisions/openapi.yaml -o types/api.d.ts"
+  },
+  "dependencies": {
+    "clsx": "2.1.1",
+    "lucide-react": "0.454.0",
+    "next": "14.2.15",
+    "pdfjs-dist": "4.6.82",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "tailwind-merge": "2.5.4"
+  },
+  "devDependencies": {
+    "@types/node": "20.14.15",
+    "@types/react": "18.3.5",
+    "@types/react-dom": "18.3.0",
+    "autoprefixer": "10.4.20",
+    "eslint": "8.57.0",
+    "eslint-config-next": "14.2.15",
+    "openapi-typescript": "7.4.1",
+    "postcss": "8.4.45",
+    "tailwindcss": "3.4.13",
+    "typescript": "5.4.5"
+  }
+}

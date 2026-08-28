@@ -1,0 +1,494 @@
+{
+  "$schema": "https://design-tokens.github.io/community-group/format/schemas/w3c.json",
+  "name": "CIMC Smart Drawing Review",
+  "version": "1.1.0",
+  "description": "Design tokens for CIMC Smart Drawing Review System (Light-first, dark reserved as variant)",
+  "tokens": {
+    "color": {
+      "bg": {
+        "value": "#F7F8FA",
+        "type": "color",
+        "description": "Page background (light warm gray, not pure white)"
+      },
+      "surface": {
+        "value": "#FFFFFF",
+        "type": "color",
+        "description": "Primary panel background (middle/right columns)"
+      },
+      "surface-elevated": {
+        "value": "#FFFFFF",
+        "type": "color",
+        "description": "Elevated surface for cards/dropdowns; pairs with --shadow-raised"
+      },
+      "surface-warm": {
+        "value": "#F1F3F6",
+        "type": "color",
+        "description": "Tinted tertiary surface for selected rows / hover zones"
+      },
+      "fg": {
+        "value": "#191D24",
+        "type": "color",
+        "description": "Primary text color (near-black with blue tint), 14.8:1 on bg"
+      },
+      "fg-2": {
+        "value": "#3D4653",
+        "type": "color",
+        "description": "Secondary foreground for headings and labels, 9.1:1 on bg"
+      },
+      "muted": {
+        "value": "#6B7280",
+        "type": "color",
+        "description": "Muted text for captions and helper text, 4.7:1 on bg (AA)"
+      },
+      "meta": {
+        "value": "#9AA3AF",
+        "type": "color",
+        "description": "Tertiary foreground for timestamps/disabled (decorative use)"
+      },
+      "accent": {
+        "value": "#2563EB",
+        "type": "color",
+        "description": "Brand accent (steel blue), 5.2:1 on white (AA)"
+      },
+      "accent-on": {
+        "value": "#FFFFFF",
+        "type": "color",
+        "description": "Text on accent background"
+      },
+      "accent-hover": {
+        "value": "#1D4ED8",
+        "type": "color",
+        "description": "Accent hover state"
+      },
+      "accent-active": {
+        "value": "#1E40AF",
+        "type": "color",
+        "description": "Accent active/pressed state"
+      },
+      "border": {
+        "value": "#E2E5EA",
+        "type": "color",
+        "description": "Default border and panel divider"
+      },
+      "border-soft": {
+        "value": "#EEF0F3",
+        "type": "color",
+        "description": "Subtle inner divider line"
+      },
+      "success": {
+        "value": "#15803D",
+        "type": "color",
+        "description": "Pass status text/icon color, 5.0:1 on white (AA)"
+      },
+      "success-strong": {
+        "value": "#16A34A",
+        "type": "color",
+        "description": "Pass progress-bar fill (non-text, 3.3:1)"
+      },
+      "success-bg": {
+        "value": "rgba(21, 128, 61, 0.10)",
+        "type": "color",
+        "description": "Pass status tag background"
+      },
+      "warn": {
+        "value": "#B45309",
+        "type": "color",
+        "description": "Pending/alert status text/icon color (amber-700), 5.0:1 on white (AA)"
+      },
+      "warn-strong": {
+        "value": "#D97706",
+        "type": "color",
+        "description": "Pending progress-bar fill (non-text, 3.2:1)"
+      },
+      "warn-bg": {
+        "value": "rgba(180, 83, 9, 0.10)",
+        "type": "color",
+        "description": "Pending status tag background"
+      },
+      "danger": {
+        "value": "#DC2626",
+        "type": "color",
+        "description": "Fail/error status text/icon color, 4.8:1 on white (AA)"
+      },
+      "danger-bg": {
+        "value": "rgba(220, 38, 38, 0.10)",
+        "type": "color",
+        "description": "Fail status tag background"
+      },
+      "info": {
+        "value": "#2563EB",
+        "type": "color",
+        "description": "Informational hint"
+      },
+      "highlight-evidence": {
+        "value": "rgba(217, 119, 6, 0.14)",
+        "type": "color",
+        "description": "Evidence highlight fill on PDF canvas (white paper)"
+      },
+      "highlight-evidence-border": {
+        "value": "#B45309",
+        "type": "color",
+        "description": "Evidence highlight border, 5.0:1 on white paper (AA + non-text)"
+      }
+    },
+    "color-dark": {
+      "_comment": "Dark variant reserved for future iteration; wire via [data-theme=\"dark\"]",
+      "bg": {
+        "value": "#0B0D10",
+        "type": "color"
+      },
+      "surface": {
+        "value": "#13151A",
+        "type": "color"
+      },
+      "surface-elevated": {
+        "value": "#1A1D23",
+        "type": "color"
+      },
+      "surface-warm": {
+        "value": "#181B21",
+        "type": "color"
+      },
+      "fg": {
+        "value": "#E8EAED",
+        "type": "color"
+      },
+      "fg-2": {
+        "value": "#C2C6CE",
+        "type": "color"
+      },
+      "muted": {
+        "value": "#8B919C",
+        "type": "color"
+      },
+      "meta": {
+        "value": "#5A6070",
+        "type": "color"
+      },
+      "border": {
+        "value": "#242830",
+        "type": "color"
+      },
+      "border-soft": {
+        "value": "rgba(255, 255, 255, 0.06)",
+        "type": "color"
+      },
+      "success": {
+        "value": "#22C55E",
+        "type": "color"
+      },
+      "warn": {
+        "value": "#EAB308",
+        "type": "color"
+      },
+      "danger": {
+        "value": "#EF4444",
+        "type": "color"
+      },
+      "highlight-evidence": {
+        "value": "rgba(234, 179, 8, 0.15)",
+        "type": "color"
+      },
+      "highlight-evidence-border": {
+        "value": "#EAB308",
+        "type": "color"
+      }
+    },
+    "font": {
+      "family": {
+        "display": {
+          "value": "\"Inter\", \"Noto Sans SC\", -apple-system, \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "type": "fontFamily"
+        },
+        "body": {
+          "value": "\"Inter\", \"Noto Sans SC\", -apple-system, \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "type": "fontFamily"
+        },
+        "mono": {
+          "value": "\"JetBrains Mono\", \"Fira Code\", \"SF Mono\", monospace",
+          "type": "fontFamily"
+        }
+      },
+      "size": {
+        "xs": {
+          "value": "0.75rem",
+          "type": "dimension",
+          "description": "12px"
+        },
+        "sm": {
+          "value": "0.8125rem",
+          "type": "dimension",
+          "description": "13px"
+        },
+        "base": {
+          "value": "0.875rem",
+          "type": "dimension",
+          "description": "14px"
+        },
+        "md": {
+          "value": "0.9375rem",
+          "type": "dimension",
+          "description": "15px"
+        },
+        "lg": {
+          "value": "1rem",
+          "type": "dimension",
+          "description": "16px"
+        },
+        "xl": {
+          "value": "1.125rem",
+          "type": "dimension",
+          "description": "18px"
+        },
+        "2xl": {
+          "value": "1.25rem",
+          "type": "dimension",
+          "description": "20px"
+        },
+        "3xl": {
+          "value": "1.5rem",
+          "type": "dimension",
+          "description": "24px"
+        }
+      },
+      "weight": {
+        "normal": {
+          "value": 400,
+          "type": "fontWeight"
+        },
+        "medium": {
+          "value": 500,
+          "type": "fontWeight"
+        },
+        "semibold": {
+          "value": 600,
+          "type": "fontWeight"
+        },
+        "bold": {
+          "value": 700,
+          "type": "fontWeight"
+        }
+      },
+      "leading": {
+        "tight": {
+          "value": 1.25,
+          "type": "lineHeight"
+        },
+        "normal": {
+          "value": 1.5,
+          "type": "lineHeight"
+        },
+        "relaxed": {
+          "value": 1.625,
+          "type": "lineHeight"
+        }
+      },
+      "tracking": {
+        "tight": {
+          "value": "-0.02em",
+          "type": "letterSpacing"
+        },
+        "normal": {
+          "value": "0",
+          "type": "letterSpacing"
+        },
+        "wide": {
+          "value": "0.06em",
+          "type": "letterSpacing",
+          "description": "For ALL CAPS labels"
+        }
+      }
+    },
+    "spacing": {
+      "1": {
+        "value": "0.25rem",
+        "type": "dimension",
+        "description": "4px"
+      },
+      "2": {
+        "value": "0.5rem",
+        "type": "dimension",
+        "description": "8px"
+      },
+      "3": {
+        "value": "0.75rem",
+        "type": "dimension",
+        "description": "12px"
+      },
+      "4": {
+        "value": "1rem",
+        "type": "dimension",
+        "description": "16px"
+      },
+      "5": {
+        "value": "1.25rem",
+        "type": "dimension",
+        "description": "20px"
+      },
+      "6": {
+        "value": "1.5rem",
+        "type": "dimension",
+        "description": "24px"
+      },
+      "8": {
+        "value": "2rem",
+        "type": "dimension",
+        "description": "32px"
+      },
+      "10": {
+        "value": "2.5rem",
+        "type": "dimension",
+        "description": "40px"
+      },
+      "12": {
+        "value": "3rem",
+        "type": "dimension",
+        "description": "48px"
+      },
+      "16": {
+        "value": "4rem",
+        "type": "dimension",
+        "description": "64px"
+      }
+    },
+    "radius": {
+      "sm": {
+        "value": "6px",
+        "type": "dimension",
+        "description": "Buttons, inputs, tags"
+      },
+      "md": {
+        "value": "8px",
+        "type": "dimension",
+        "description": "Cards, dropdowns"
+      },
+      "lg": {
+        "value": "12px",
+        "type": "dimension",
+        "description": "Modals, floating panels"
+      },
+      "pill": {
+        "value": "9999px",
+        "type": "dimension",
+        "description": "Status capsules, filter chips"
+      }
+    },
+    "shadow": {
+      "flat": {
+        "value": "none",
+        "type": "boxShadow"
+      },
+      "ring": {
+        "value": "0 0 0 1px #E2E5EA",
+        "type": "boxShadow",
+        "description": "Standard card/panel ring (light theme)"
+      },
+      "raised": {
+        "value": "0 1px 3px rgba(16, 24, 40, 0.06), 0 4px 12px rgba(16, 24, 40, 0.08)",
+        "type": "boxShadow",
+        "description": "Dropdowns, popovers, modals (light theme)"
+      },
+      "focus-ring": {
+        "value": "0 0 0 2px rgba(37, 99, 235, 0.35)",
+        "type": "boxShadow",
+        "description": "Focus visible indicator"
+      }
+    },
+    "border": {
+      "width": {
+        "thin": {
+          "value": "1px",
+          "type": "dimension"
+        },
+        "medium": {
+          "value": "2px",
+          "type": "dimension"
+        }
+      },
+      "color": {
+        "default": {
+          "value": "#E2E5EA",
+          "type": "color"
+        },
+        "soft": {
+          "value": "#EEF0F3",
+          "type": "color"
+        }
+      }
+    },
+    "motion": {
+      "fast": {
+        "value": "150ms",
+        "type": "duration"
+      },
+      "base": {
+        "value": "200ms",
+        "type": "duration"
+      },
+      "slow": {
+        "value": "300ms",
+        "type": "duration"
+      },
+      "scroll": {
+        "value": "400ms",
+        "type": "duration"
+      },
+      "ease-standard": {
+        "value": "cubic-bezier(0.2, 0, 0, 1)",
+        "type": "cubicBezier"
+      }
+    },
+    "layout": {
+      "sidebar-width": {
+        "value": "56px",
+        "type": "dimension",
+        "description": "Global left icon navigation"
+      },
+      "panel-middle": {
+        "value": "380px",
+        "type": "dimension",
+        "description": "Middle column fixed width"
+      },
+      "panel-right": {
+        "value": "420px",
+        "type": "dimension",
+        "description": "Right column fixed width"
+      },
+      "panel-min-left": {
+        "value": "640px",
+        "type": "dimension",
+        "description": "PDF viewer minimum width"
+      }
+    },
+    "icon": {
+      "size-inline": {
+        "value": "16px",
+        "type": "dimension"
+      },
+      "size-button": {
+        "value": "20px",
+        "type": "dimension"
+      },
+      "size-standalone": {
+        "value": "24px",
+        "type": "dimension"
+      },
+      "size-empty-state": {
+        "value": "48px",
+        "type": "dimension"
+      },
+      "library": {
+        "value": "Lucide",
+        "type": "string"
+      },
+      "library-version": {
+        "value": "1.x",
+        "type": "string"
+      },
+      "library-url": {
+        "value": "https://lucide.dev",
+        "type": "string"
+      }
+    }
+  }
+}
