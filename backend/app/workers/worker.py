@@ -1,7 +1,7 @@
 """Background worker: asyncio.Queue + Semaphore(3) + SQLite-backed state.
 
 Consumes tasks submitted by the API layer, executes the 40 rules
-(22 rule-engine + 18 VLM with concurrency limit), persists results and
+(34 rule-engine + 6 trademark VLM with concurrency limit), persists results and
 emits job_events consumed by the SSE endpoint.
 """
 
@@ -16,10 +16,38 @@ from app.core.db import SessionLocal
 from app.core.logging import get_logger
 from app.models import Project, RuleResult
 from app.services import task_service
+from app.services.manual_fact_extractor import ManualFactExtractor
 from app.services.rule_engine import RULES, build_context, resolve_doc_anchor, run_rule
 from app.services.vlm_client import VLMClient, VLMOutcome
 
 logger = get_logger(__name__)
+
+
+def _apply_baseline_missing(rule, outcome: VLMOutcome, missing: list[str], ctx) -> VLMOutcome:  # noqa: ANN001
+    """Post-call guard: a comparison whose baseline is absent cannot be a confident verdict.
+
+    - Declared comparison file missing (e.g. TM-01 without 000A22G1G) -> verdict forced
+      to warning, conclusion notes 需人工复核; vlm_raw is preserved untouched.
+    - input:tech_req baseline empty (TM-03/TM-05) -> same forced warning treatment.
+    """
+    if missing:
+        labels = "、".join("商标图" if m == "trademark" else f"总图 {m}" for m in missing)
+        note = f"{labels}未上传，无法完成对比，需人工复核"
+        if outcome.verdict in ("pass", "fail"):
+            outcome.verdict = "warning"
+            outcome.conclusion = f"{note}。原判定：{outcome.conclusion}"
+        else:
+            outcome.conclusion = f"{note}。{outcome.conclusion}" if outcome.conclusion else note
+    doc_anchor_expr = (rule.params or {}).get("doc_anchor", "")
+    if "input:tech_req" in doc_anchor_expr and not (ctx.inputs.get("tech_req") or "").strip():
+        if outcome.verdict in ("pass", "fail"):
+            outcome.verdict = "warning"
+        outcome.conclusion = (
+            f"{outcome.conclusion}；客户技术要求未提供，需人工复核"
+            if outcome.conclusion
+            else "客户技术要求未提供，需人工复核"
+        )
+    return outcome
 
 
 @dataclass
@@ -32,6 +60,7 @@ class Runner:
     def __init__(self, vlm_client: VLMClient | None = None) -> None:
         self.queue: asyncio.Queue[Job] = asyncio.Queue()
         self.vlm = vlm_client or VLMClient(settings)
+        self.manual_facts = ManualFactExtractor(self.vlm)
         self._loop_task: asyncio.Task | None = None
 
     def start(self) -> None:
@@ -59,6 +88,7 @@ class Runner:
         if ctx is None:
             self._mark_failed(project_id, "任务上下文构建失败（文件缺失）")
             return
+        await self._enrich_manual(ctx)
         engine_rules = [r for r in RULES if r.source != "vlm"]
         vlm_rules = [r for r in RULES if r.source == "vlm"]
 
@@ -81,6 +111,8 @@ class Runner:
         if rule is None:
             self._mark_rule_error(project_id, rule_key, f"unknown rule {rule_key}")
             return
+        if rule.rule_key.startswith("MAN-") and rule.rule_key != "MAN-01":
+            await self._enrich_manual(ctx)
         if rule.source == "vlm":
             await self._run_vlm_rule(project_id, rule, ctx)
         else:
@@ -89,11 +121,14 @@ class Runner:
 
     # --------------------------------------------------------------- vlm
 
+    async def _enrich_manual(self, ctx) -> None:  # noqa: ANN001
+        if ctx.manual is None or ctx.manual_facts:
+            return
+        ctx.manual_facts = await self.manual_facts.extract(ctx.manual, ctx.inputs)
+
     async def _run_vlm_rule(self, project_id: str, rule, ctx) -> None:  # noqa: ANN001
-        code = next((t for t in rule.target_files if t.startswith("000A22G1") or t == "trademark"), "")
-        pdf_path = ctx.pdf_paths.get(code, "") if hasattr(ctx, "pdf_paths") else ""
-        file_id = ctx.pdf_file_ids.get(code, "")
-        if not pdf_path:
+        files, missing = self._collect_vlm_files(rule, ctx)
+        if not files:
             outcome = VLMOutcome(
                 verdict="skipped",
                 status="skipped",
@@ -101,17 +136,48 @@ class Runner:
             )
             await asyncio.to_thread(self._persist_vlm, project_id, rule, outcome)
             return
-        pages = [1]
         anchor = resolve_doc_anchor(ctx, (rule.params or {}).get("doc_anchor", ""))
-        outcome = await self.vlm.call(
+        outcome = await self.vlm.call_files(
             prompt_id=(rule.params or {}).get("prompt_id", ""),
             rule_title=rule.title,
-            pdf_path=pdf_path,
-            pages=pages,
+            files=files,
             doc_anchor=anchor,
-            file_id=file_id,
         )
+        outcome = _apply_baseline_missing(rule, outcome, missing, ctx)
         await asyncio.to_thread(self._persist_vlm, project_id, rule, outcome)
+
+    @staticmethod
+    def _collect_vlm_files(rule, ctx) -> tuple[list[dict], list[str]]:  # noqa: ANN001
+        """Gather every image dependency declared in rule.target_files.
+
+        "manual" is a docx and never enters the image list (its facts are injected
+        as doc_anchor text). Returns (files, missing) — missing keeps declared
+        targets that are absent from the project.
+        """
+        files: list[dict] = []
+        missing: list[str] = []
+        for target in rule.target_files:
+            if target == "manual":
+                continue
+            if target == "trademark":
+                label = "商标图"
+            elif target.startswith("000A22G1"):
+                label = f"总图 {target}"
+            else:
+                continue
+            path = ctx.pdf_paths.get(target, "")
+            if path:
+                files.append(
+                    {
+                        "label": label,
+                        "path": path,
+                        "pages": [1],
+                        "file_id": ctx.pdf_file_ids.get(target, ""),
+                    }
+                )
+            else:
+                missing.append(target)
+        return files, missing
 
     # ------------------------------------------------------------- persist
 
