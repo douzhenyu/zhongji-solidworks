@@ -16,7 +16,10 @@ os.environ["DB_PATH"] = str(Path(_tmpdir) / "test.db")
 os.environ["PNG_CACHE_DIR"] = str(Path(_tmpdir) / "png")
 os.environ["VLM_DRY_RUN"] = "1"
 os.environ["DATA_DIR"] = str(DATA_DIR)
-os.environ.pop("DASHSCOPE_API_KEY", None)
+# Set (not pop) the key: an empty value occupies the env slot so that
+# config._load_dotenv cannot re-inject the real key from backend/.env
+# (dotenv only fills keys that are absent). Real server runs are unaffected.
+os.environ["DASHSCOPE_API_KEY"] = ""
 
 
 @pytest.fixture(scope="session")
