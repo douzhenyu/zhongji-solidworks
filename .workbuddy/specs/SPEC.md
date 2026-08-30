@@ -269,3 +269,5 @@ curl -X POST http://localhost:8000/api/v1/projects -H "Content-Type: application
 | 2026-08-28 | 标 * 重点项：12 → **22**（docx 原文 XML 级实测）；前端以 rules_40.json 的 is_starred 字段驱动 | PM 初报 12 为估算，以源文档实测为准 | AC-13、中栏警示标签 |
 | 2026-08-28 | MAN-04 引用标准最新性：规则引擎**只出 warning** 供人工复核 | 标准版本无法联网核验，内置快照过时即误报 | AC-01 例外说明 |
 | 2026-08-28 | 图号提取正则修订为 9 字符 `\d{3}[0-9A-Z]{6}`（QA 实测真实图号 000A22G1B）；extract_pdf_texts 起始页参数修正；sha256 锚定守卫增强：图纸类文件（api_json/pdf/spatial）图号无法识别时注册期即 400+4002 拒绝 | QA Phase 4 验收 P0-1/P0-2/DEFECT-003 修复；防异常文件名绕过锚定校验与 '' 键互相覆盖 | §4 数据链路、后端 register_files、AC-07 |
+| 2026-08-30 | 商标图 VLM 多文件输入：TM-01/TM-04 总图随商标图一并送审（call_files 多文件入口）；缺对比基准强制 warning；VLM 超时 60s→240s 可配置；token 统计取 API response.usage | 用户实测发现 TM-01 只喂商标图；专用推理端点双图实测 77s 超旧超时 | §4 数据链路、vlm_client、worker、prompts |
+| 2026-08-30 | 分流修订 22/18 → **34/6**：12 条装配图规则（CHAS-02/DOOR-03/04/05/FRONT-03/04/GEN-01/02/03/ROOF-01/SIDE-01/02）VLM 转 JSON 引擎，VLM 仅留商标图 TM-01~06；API 响应结构升级（project/summary/per_domain_summary）；真实数据 E2E：pass17/fail11/warning10/skipped2 | 用户决策“除商标图外 JSON 数据审核即可”；审查确认 12 条 selector 均走 BOM/sheets/notes/weldSymbols/pairRelations 结构化数据且真实数据支撑 | §2、§5、§9、后端引擎、前端 evidence-panel |
