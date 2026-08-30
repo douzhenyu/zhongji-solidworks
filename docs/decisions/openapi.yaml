@@ -738,7 +738,21 @@ components:
         side:
           type: string
           enum: [manual, drawing]
-          description: 一致性比对项区分双方（说明书取值 X / 图纸取值 Y）
+        checkpoint:
+          type: string
+          description: 多审查点规则中该证据所属的审查点
+        checkpoint_verdict:
+          type: string
+          enum: [pass, fail, warning, skipped, error]
+          description: 该审查点的独立判定结果
+        source_url:
+          type: string
+          format: uri
+          description: 外部官方依据链接
+        checked_at:
+          type: string
+          format: date
+          description: 外部依据核验日期
 
     RuleResult:
       type: object

@@ -96,7 +96,7 @@ def full_pid() -> str:
 
 @pytest.fixture(scope="module")
 def no_pdf_pid() -> str:
-    """Error flow: no PDF files at all -> 18 VLM rules must be skipped, engine rules still finish (AC-05/AC-09)."""
+    """Error flow: no PDF files -> 6 trademark VLM rules skipped; engine rules still finish."""
     files = _file_inputs(("000A22G1G", "000A22G1B"), with_trademark=False,
                          kinds_per_code=("api_json", "spatial"))
     with TestClient(app) as client:
@@ -324,9 +324,9 @@ class TestAC09OfflineEngineDegraded:
         with TestClient(app) as client:
             items = _rules_items(client, no_pdf_pid)
             engine_items = [i for i in items if i["engine"] == "rule"]
-            assert len(engine_items) == 22
+            assert len(engine_items) == 34
             terminal = [i for i in engine_items if i["verdict"] in TERMINAL and i["verdict"] != "pending"]
-            assert len(terminal) == 22, (
+            assert len(terminal) == 34, (
                 f"engine rules not finished: {[(i['rule_key'], i['verdict']) for i in engine_items]}"
             )
 

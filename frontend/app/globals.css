@@ -51,8 +51,8 @@
   /* layout */
   --sidebar-width: 56px;
   --panel-middle: 380px;
-  --panel-right: 420px;
-  --panel-min-left: 640px;
+  --panel-right: 480px;
+  --panel-min-left: 360px;
 }
 
 html[data-theme='dark'] {

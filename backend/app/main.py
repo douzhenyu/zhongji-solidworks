@@ -28,9 +28,12 @@ async def lifespan(_app: FastAPI):
     session = SessionLocal()
     try:
         recovered = task_service.recover_interrupted(session)
+        synced = task_service.sync_rule_engines(session)
         session.commit()
         if recovered:
             logger.info("recovered %s interrupted project(s)", recovered)
+        if synced:
+            logger.info("synced rule metadata for %s existing rule result(s)", synced)
     finally:
         session.close()
     runner = Runner()

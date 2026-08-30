@@ -316,6 +316,7 @@ export function ReviewPage() {
           <div className="min-h-0 min-w-0">
             <EvidencePanel
               rule={selectedDetail}
+              files={project.files ?? []}
               activeEvidenceIndex={activeEvIndex}
               onJump={jumpToEvidence}
               onRerun={(k) => void rerun(k)}

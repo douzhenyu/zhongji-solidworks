@@ -390,11 +390,25 @@ export interface components {
             } | null;
             /** @description 证据原文 */
             text: string;
+            /** @enum {string} */
+            side?: "manual" | "drawing";
+            /** @description 多审查点规则中该证据所属的审查点 */
+            checkpoint?: string;
             /**
-             * @description 一致性比对项区分双方（说明书取值 X / 图纸取值 Y）
+             * @description 该审查点的独立判定结果
              * @enum {string}
              */
-            side?: "manual" | "drawing";
+            checkpoint_verdict?: "pass" | "fail" | "warning" | "skipped" | "error";
+            /**
+             * Format: uri
+             * @description 外部官方依据链接
+             */
+            source_url?: string;
+            /**
+             * Format: date
+             * @description 外部依据核验日期
+             */
+            checked_at?: string;
         };
         RuleResult: {
             rule_key: string;

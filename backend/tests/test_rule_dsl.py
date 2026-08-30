@@ -22,11 +22,12 @@ def test_key_pattern() -> None:
         assert pattern.match(rule.rule_key), rule.rule_key
 
 
-def test_source_split_22_18() -> None:
+def test_source_split_34_6() -> None:
     engine = [r for r in RULES if r.source != "vlm"]
     vlm = [r for r in RULES if r.source == "vlm"]
-    assert len(engine) == 22
-    assert len(vlm) == 18
+    assert len(engine) == 34
+    assert len(vlm) == 6
+    assert all(r.rule_key.startswith("TM-") for r in vlm)
 
 
 def test_domain_distribution() -> None:

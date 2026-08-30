@@ -12,13 +12,20 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import ijson
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.logging import get_logger
 from app.models import ApiProp, Project, ProjectFile, SpatialComponent
-from app.services.doc_parser import ManualDoc, extract_manual, extract_pdf_texts
+from app.services.doc_parser import (
+    ManualDoc,
+    extract_drawing_facts,
+    extract_manual,
+    extract_pdf_texts,
+)
 from app.services.handlers import HANDLERS, RuleOutcome
+from app.services.standards_registry import OfficialStandardsRegistry
 
 logger = get_logger(__name__)
 
@@ -48,11 +55,17 @@ class ProjectContext:
     inputs: dict = field(default_factory=dict)
     manual: ManualDoc | None = None
     manual_path: str | None = None
+    manual_facts: dict = field(default_factory=dict)
+    standards_registry: OfficialStandardsRegistry | None = None
     json_props: dict[str, dict[str, str]] = field(default_factory=dict)
     json_file_ids: dict[str, str] = field(default_factory=dict)
+    api_paths: dict[str, str] = field(default_factory=dict)
     pdf_file_ids: dict[str, str] = field(default_factory=dict)
+    spatial_paths: dict[str, str] = field(default_factory=dict)
     spatial: dict[str, list[dict]] = field(default_factory=dict)
     _pdf_texts: dict[str, list[str]] = field(default_factory=dict)
+    _drawing_facts: dict[str, list[dict]] = field(default_factory=dict)
+    _pair_relations: dict[str, list[dict]] = field(default_factory=dict)
 
     def get_pdf_texts(self, code: str) -> list[str]:
         if code not in self._pdf_texts:
@@ -63,6 +76,22 @@ class ProjectContext:
     def _pdf_path_for(self, code: str) -> str:
         # path resolution is injected via ctx.pdf_paths at build time
         return self.pdf_paths.get(code, "")
+
+    def get_drawing_facts(self, code: str) -> list[dict]:
+        if code not in self._drawing_facts:
+            path = self.api_paths.get(code, "")
+            self._drawing_facts[code] = extract_drawing_facts(path) if path else []
+        return self._drawing_facts[code]
+
+    def get_pair_relations(self, code: str) -> list[dict]:
+        if code not in self._pair_relations:
+            path = self.spatial_paths.get(code, "")
+            if not path:
+                self._pair_relations[code] = []
+            else:
+                with open(path, "rb") as handle:
+                    self._pair_relations[code] = list(ijson.items(handle, "pairRelations.item"))
+        return self._pair_relations[code]
 
     pdf_paths: dict[str, str] = field(default_factory=dict)
 
@@ -105,6 +134,10 @@ def rule_by_key(rule_key: str) -> RuleDef | None:
 def build_context(session: Session, project: Project) -> ProjectContext:
     ctx = ProjectContext(project_id=project.id)
     ctx.inputs = project.customer_inputs or {}
+    ctx.standards_registry = OfficialStandardsRegistry(
+        live=settings.standards_live_lookup,
+        timeout_s=settings.standards_timeout_s,
+    )
     files = session.query(ProjectFile).filter_by(project_id=project.id).all()
 
     for row in files:
@@ -115,7 +148,9 @@ def build_context(session: Session, project: Project) -> ProjectContext:
             ctx.pdf_paths[row.code] = row.path
         elif row.kind == "api_json":
             ctx.json_file_ids[row.code] = row.id
+            ctx.api_paths[row.code] = row.path
         elif row.kind == "spatial":
+            ctx.spatial_paths[row.code] = row.path
             ctx.spatial[row.code] = []
 
     if ctx.manual_path:
@@ -155,6 +190,15 @@ def run_rule(ctx: ProjectContext, rule: RuleDef) -> RuleOutcome:
     except Exception as exc:  # noqa: BLE001
         logger.exception("rule %s crashed", rule.rule_key)
         return RuleOutcome("error", "规则引擎异常", [], error=str(exc)[:300])
+    drawing_targets = [target for target in rule.target_files if target not in ("manual", "trademark")]
+    if "manual" in rule.target_files and drawing_targets and outcome.verdict in ("pass", "fail"):
+        sides = {item.get("side") for item in outcome.evidence}
+        if not {"manual", "drawing"} <= sides:
+            return RuleOutcome(
+                "warning",
+                f"缺少说明书/图纸双侧证据，无法完成对比；原判定：{outcome.conclusion}",
+                outcome.evidence,
+            )
     return outcome
 
 

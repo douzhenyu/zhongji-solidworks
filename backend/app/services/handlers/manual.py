@@ -8,38 +8,113 @@ from app.services.handlers.common import (
     RuleOutcome,
     _norm_version,
 )
+from app.services.standards_registry import OfficialStandardsRegistry
+
+
+def _overall(verdicts: list[str]) -> str:
+    return "fail" if "fail" in verdicts else "warning" if "warning" in verdicts else "pass"
+
+
+def _compact(value: str) -> str:
+    return re.sub(r"[\s\-_/]", "", str(value or "")).upper()
 
 
 def h_man_01(ctx, rule) -> RuleOutcome:  # noqa: ANN001
     manual = ctx.manual
     if manual is None:
         return RuleOutcome("warning", "说明书文件缺失", [])
-    manual_versions = {_norm_version(v) for v in manual.extract_versions()}
-    drawing_nos = set(re.findall(r"000A22G1[A-Z]", manual.full_text))
-    mismatches: list[str] = []
+
+    total_code = "000A22G1G"
+    component_codes = [
+        code for code in rule.target_files
+        if re.fullmatch(r"000A22G1[BEFRS]", code)
+    ]
+    total_bom = {
+        fact.get("drawing_no"): fact
+        for fact in ctx.get_drawing_facts(total_code)
+        if fact.get("kind") == "bom" and fact.get("drawing_no")
+    }
     evidence: list[dict] = []
-    drawing_no_line = manual.find_around("000A22G1", 40)
-    if drawing_no_line:
-        evidence.append({"type": "doc", "side": "manual", "text": drawing_no_line})
-    for code in sorted(ctx.json_props):
-        props = ctx.json_props[code]
-        file_id = ctx.json_file_ids.get(code, "")
-        drawing_no = props.get("图号", "")
-        version = props.get("图面版本", "")
-        evidence.append(
-            {
-                "type": "json",
-                "file_id": file_id,
-                "text": f"图号={drawing_no or '(空)'} 图面版本={version or '(空)'}",
-            }
-        )
-        if drawing_no and drawing_no not in drawing_nos:
-            mismatches.append(f"{code} 图号 {drawing_no} 未在说明书出现")
-        if version and _norm_version(version) not in manual_versions:
-            mismatches.append(f"{code} 图面版本 {version} 与说明书版本不一致")
-    if mismatches:
-        return RuleOutcome("fail", "；".join(mismatches), evidence)
-    return RuleOutcome("pass", "图号/版本号与说明书一致", evidence)
+
+    def add(checkpoint: str, verdict: str, item: dict) -> None:
+        item.update(checkpoint=checkpoint, checkpoint_verdict=verdict)
+        evidence.append(item)
+
+    number_missing: list[str] = []
+    number_mismatches: list[str] = []
+    for code in component_codes:
+        bom = total_bom.get(code)
+        drawing_no = ctx.json_props.get(code, {}).get("图号", "")
+        if not bom or not drawing_no:
+            number_missing.append(code)
+        elif drawing_no != bom.get("drawing_no"):
+            number_mismatches.append(f"{code} 标题栏 {drawing_no} / 总图 BOM {bom.get('drawing_no')}")
+    number_verdict = "fail" if number_mismatches else "warning" if number_missing else "pass"
+    add("图号一致性", number_verdict, {
+        "type": "input",
+        "side": "manual",
+        "text": "判定规则：各部件图标题栏图号逐张与总图 BOM 的 DWG No. 对比",
+    })
+    for code in component_codes:
+        bom = total_bom.get(code)
+        if bom:
+            add("图号一致性", number_verdict, {
+                "type": "pdf",
+                "side": "drawing",
+                "file_id": ctx.pdf_file_ids.get(total_code, ""),
+                "page": bom.get("page", 1),
+                "rect": bom.get("rect"),
+                "precision": "approximate",
+                "text": (
+                    f"总图 BOM 序号 {bom.get('item')}：名称={bom.get('description')}；"
+                    f"DWG No.={bom.get('drawing_no')}"
+                ),
+            })
+        add("图号一致性", number_verdict, {
+            "type": "json",
+            "side": "drawing",
+            "file_id": ctx.json_file_ids.get(code, ""),
+            "text": f"{code} 部件图标题栏图号={ctx.json_props.get(code, {}).get('图号') or '未提取'}",
+        })
+
+    cover_text = "\n".join(manual.paragraphs[:10])
+    manual_match = re.search(r"\b\d{2}[A-Z]-?\d{2}\b", cover_text)
+    manual_version = manual_match.group(0) if manual_match else ""
+    total_version = ctx.json_props.get(total_code, {}).get("图面版本", "")
+    if not manual_version or not total_version:
+        version_verdict = "warning"
+    elif _norm_version(manual_version) == _norm_version(total_version):
+        version_verdict = "pass"
+    else:
+        version_verdict = "fail"
+    add("版本号一致性", version_verdict, {
+        "type": "doc",
+        "side": "manual",
+        "text": f"说明书封面版本={manual_version or '未提取'}",
+    })
+    add("版本号一致性", version_verdict, {
+        "type": "json",
+        "side": "drawing",
+        "file_id": ctx.json_file_ids.get(total_code, ""),
+        "text": f"总图标题栏：图号={ctx.json_props.get(total_code, {}).get('图号') or '未提取'}；图面版本={total_version or '未提取'}",
+    })
+
+    verdicts = (number_verdict, version_verdict)
+    verdict = "fail" if "fail" in verdicts else "warning" if "warning" in verdicts else "pass"
+    conclusions: list[str] = []
+    if number_verdict == "pass":
+        conclusions.append(f"{len(component_codes)} 张部件图图号均与总图 BOM 一致")
+    elif number_mismatches:
+        conclusions.append("图号不一致：" + "；".join(number_mismatches))
+    else:
+        conclusions.append("缺少图号或总图 BOM 数据：" + "、".join(number_missing))
+    if version_verdict == "pass":
+        conclusions.append(f"说明书与总图版本一致（{manual_version}）")
+    elif version_verdict == "fail":
+        conclusions.append(f"版本号不一致：说明书 {manual_version}，总图 {total_version}")
+    else:
+        conclusions.append("说明书或总图版本号缺失")
+    return RuleOutcome(verdict, "；".join(conclusions), evidence)
 
 
 def h_man_02(ctx, rule) -> RuleOutcome:  # noqa: ANN001
@@ -65,15 +140,30 @@ def h_man_03(ctx, rule) -> RuleOutcome:  # noqa: ANN001
     tech_req = (ctx.inputs.get("tech_req") or "").strip()
     if not tech_req:
         return RuleOutcome("warning", "客户输入未提供技术要求，无法核验变更点", [])
-    segments = [s for s in re.split(r"[\s,，;；。]+", tech_req) if len(s) >= 2]
-    hits = [s for s in segments if s in manual.full_text]
-    ratio = len(hits) / len(segments) if segments else 0.0
-    evidence = [{"type": "input", "text": s} for s in hits[:5]]
-    if ratio >= 0.5:
-        return RuleOutcome("pass", f"变更点关键词命中 {len(hits)}/{len(segments)}，已体现于说明书", evidence)
-    if ratio == 0:
-        return RuleOutcome("fail", "变更点关键词均未在说明书中体现", evidence)
-    return RuleOutcome("warning", f"变更点部分命中 {len(hits)}/{len(segments)}，需人工复核", evidence)
+    checks = ctx.manual_facts.get("change_checks") or []
+    if checks:
+        evidence: list[dict] = []
+        verdicts: list[str] = []
+        found = 0
+        for check in checks:
+            status = str(check.get("status") or "uncertain")
+            verdict = "pass" if status == "found" else "fail" if status == "missing" else "warning"
+            found += verdict == "pass"
+            verdicts.append(verdict)
+            requirement = str(check.get("requirement") or "未命名变更点")
+            evidence.append({
+                "type": "doc" if check.get("evidence") else "input",
+                "checkpoint": requirement,
+                "checkpoint_verdict": verdict,
+                "text": str(check.get("evidence") or f"未在说明书找到证据：{requirement}"),
+            })
+        verdict = _overall(verdicts)
+        return RuleOutcome(verdict, f"主要变更点已体现 {found}/{len(checks)} 项", evidence)
+    return RuleOutcome(
+        "warning",
+        "AI 说明书事实提取未运行，不能用关键词命中代替变更点审核",
+        [{"type": "input", "text": tech_req}],
+    )
 
 
 def h_man_04(ctx, rule) -> RuleOutcome:  # noqa: ANN001
@@ -81,25 +171,56 @@ def h_man_04(ctx, rule) -> RuleOutcome:  # noqa: ANN001
     if manual is None:
         return RuleOutcome("warning", "说明书文件缺失", [])
     standards = manual.extract_standards()
-    evidence = [{"type": "doc", "text": s} for s in standards[:10]]
-    # SPEC section 13: MAN-04 只出 warning 供人工复核（内置快照不联网核验）
-    return RuleOutcome(
-        "warning",
-        f"引用标准 {len(standards)} 条已列出，最新性需人工联网核验（内置快照不核验）",
-        evidence,
-    )
+    if not standards:
+        return RuleOutcome("warning", "说明书未提取到完整标准编号", [])
+    registry = ctx.standards_registry or OfficialStandardsRegistry(live=False)
+    review = registry.review(standards)
+    evidence = []
+    for item in review.items:
+        amendments = f"；有效修订件={', '.join(item.amendments)}" if item.amendments else ""
+        live = "官网实时核验" if item.live_verified else "官方目录快照"
+        evidence.append({
+            "type": "doc",
+            "checkpoint": item.reference,
+            "checkpoint_verdict": item.verdict,
+            "source_url": item.source_url or None,
+            "checked_at": item.checked_at,
+            "text": (
+                f"说明书引用={item.reference}；现行发布版={item.current or '未查到'}"
+                f"{amendments}；{item.note}；来源={live}；{item.source_url or '无'}"
+            ),
+        })
+    failed = [item.reference for item in review.items if item.verdict == "fail"]
+    uncertain = [item.reference for item in review.items if item.verdict == "warning"]
+    parts = [f"共核验 {len(review.items)} 个标准编号"]
+    if failed:
+        parts.append("已过期/被替代：" + "、".join(failed))
+    if uncertain:
+        parts.append("版本未写明或未能实时核验：" + "、".join(uncertain))
+    return RuleOutcome(review.verdict, "；".join(parts), evidence)
 
 
 def h_man_05(ctx, rule) -> RuleOutcome:  # noqa: ANN001
     manual = ctx.manual
     if manual is None:
         return RuleOutcome("warning", "说明书文件缺失", [])
+    contacts = ctx.manual_facts.get("contacts") or []
+    required = (ctx.manual_facts.get("requirements") or {}).get("contacts") or []
+    if contacts:
+        evidence = [{"type": "doc", "text": str(item.get("evidence") or item)} for item in contacts]
+        if not required:
+            return RuleOutcome("warning", "已提取联系人，但客户未提供更新后的联系人基准", evidence)
+        actual = " ".join(str(item) for item in contacts)
+        missing = [item for item in required if not any(str(v) in actual for v in item.values() if v)]
+        if missing:
+            return RuleOutcome("fail", "说明书联系人与客户要求不一致", evidence)
+        return RuleOutcome("pass", "说明书联系人与客户要求一致", evidence)
     target = (manual.footer_text + "\n" + manual.full_text)[:8000]
     match = re.search(r"\S+@\S+|\+?\d[\d\s\-]{7,}|联系人|Tel|Fax", target)
     if match:
         start = max(0, match.start() - 20)
         text = target[start : match.end() + 20].strip()
-        return RuleOutcome("pass", "页脚联系人信息已更新", [{"type": "doc", "text": text}])
+        return RuleOutcome("warning", "找到联系人信息，但缺少更新后的联系人基准", [{"type": "doc", "text": text}])
     return RuleOutcome("warning", "页脚未找到联系人/电话/邮箱信息", [{"type": "doc", "text": manual.footer_text[:200]}])
 
 
@@ -107,6 +228,32 @@ def h_man_06(ctx, rule) -> RuleOutcome:  # noqa: ANN001
     manual = ctx.manual
     if manual is None:
         return RuleOutcome("warning", "说明书文件缺失", [])
+    facts = ctx.manual_facts
+    required_paint = (facts.get("requirements") or {}).get("paint") or {}
+    actual_paint = facts.get("paint") or {}
+    if required_paint and actual_paint:
+        evidence: list[dict] = []
+        verdicts: list[str] = []
+        for key, label in (("exterior", "外面漆颜色"), ("interior", "内面漆颜色")):
+            required = required_paint.get(key) or {}
+            if not any(required.get(field) for field in ("ral", "color")):
+                continue
+            actual = actual_paint.get(key) or {}
+            required_value = required.get("ral") or required.get("color") or ""
+            actual_value = actual.get("ral") or actual.get("color") or ""
+            verdict = "warning" if not actual_value else "pass" if _compact(required_value) == _compact(actual_value) else "fail"
+            verdicts.append(verdict)
+            evidence.append({
+                "type": "doc",
+                "checkpoint": label,
+                "checkpoint_verdict": verdict,
+                "text": (
+                    f"客户要求={required_value}；说明书={actual_value or '未提取'}；"
+                    f"原文={actual.get('evidence') or '无'}"
+                ),
+            })
+        if verdicts:
+            return RuleOutcome(_overall(verdicts), "内外面漆颜色已分别与客户要求对比", evidence)
     color_lines = manual.extract_colors()
     color_text = "\n".join(color_lines)
     tech_req = ctx.inputs.get("tech_req") or ""
@@ -125,13 +272,26 @@ def h_man_07(ctx, rule) -> RuleOutcome:  # noqa: ANN001
     manual = ctx.manual
     if manual is None:
         return RuleOutcome("warning", "说明书文件缺失", [])
+    facts = ctx.manual_facts
+    required = ((facts.get("requirements") or {}).get("trademark") or {}).get("material") or ""
+    actual = (facts.get("trademark") or {}).get("material") or ""
+    if required:
+        evidence_text = (facts.get("trademark") or {}).get("evidence") or ""
+        if not actual:
+            return RuleOutcome("fail", "说明书未找到商标材质", [{"type": "input", "text": f"客户要求={required}"}])
+        verdict = "pass" if _compact(required) == _compact(actual) else "fail"
+        return RuleOutcome(
+            verdict,
+            f"商标材质：客户要求 {required}，说明书 {actual}",
+            [{"type": "doc", "text": evidence_text or f"说明书商标材质={actual}"}],
+        )
     tech_req = ctx.inputs.get("tech_req") or ""
     has_req = ("商标" in tech_req) or ("LOGO" in tech_req.upper())
     manual_tm = manual.find_around("商标") or manual.find_around("TRADEMARK")
     if not has_req:
         return RuleOutcome("warning", "客户输入未提供商标材质要求", [])
     if manual_tm:
-        return RuleOutcome("pass", "说明书含商标材质信息", [{"type": "doc", "text": manual_tm}])
+        return RuleOutcome("warning", "找到商标相关文字，但 AI 未提取出可比较的材质事实", [{"type": "doc", "text": manual_tm}])
     return RuleOutcome("fail", "说明书未找到商标材质信息", [])
 
 
@@ -139,7 +299,45 @@ def h_man_08(ctx, rule) -> RuleOutcome:  # noqa: ANN001
     manual = ctx.manual
     if manual is None:
         return RuleOutcome("warning", "说明书文件缺失", [])
+    facts = ctx.manual_facts
+    required = (facts.get("requirements") or {}).get("guarantees") or []
+    actual = facts.get("guarantees") or []
+    if required:
+        evidence: list[dict] = []
+        verdicts: list[str] = []
+        conclusions: list[str] = []
+        for req in required:
+            subject = str(req.get("subject") or "质保")
+            candidate = next(
+                (
+                    item for item in actual
+                    if not item.get("subject")
+                    or _compact(subject) in _compact(item.get("subject"))
+                    or _compact(item.get("subject")) in _compact(subject)
+                ),
+                None,
+            )
+            if candidate is None:
+                verdict = "fail"
+                actual_value = "未提取"
+                source = ""
+            else:
+                req_months = float(req.get("duration") or 0) * (12 if req.get("unit") == "年" else 1)
+                actual_months = float(candidate.get("duration") or 0) * (12 if candidate.get("unit") == "年" else 1)
+                verdict = "pass" if req_months and req_months == actual_months else "fail"
+                actual_value = f"{candidate.get('duration') or '?'}{candidate.get('unit') or ''}"
+                source = str(candidate.get("evidence") or "")
+            verdicts.append(verdict)
+            required_value = f"{req.get('duration') or '?'}{req.get('unit') or ''}"
+            conclusions.append(f"{subject}：要求 {required_value}，说明书 {actual_value}")
+            evidence.append({
+                "type": "doc" if source else "input",
+                "checkpoint": subject,
+                "checkpoint_verdict": verdict,
+                "text": source or f"未找到 {subject} 质保条款",
+            })
+        return RuleOutcome(_overall(verdicts), "；".join(conclusions), evidence)
     guarantee = manual.extract_guarantee()
     if guarantee:
-        return RuleOutcome("pass", "说明书含质保年限信息", [{"type": "doc", "text": guarantee[:200]}])
+        return RuleOutcome("warning", "找到质保条款，但 AI 未提取出质保对象和客户基准", [{"type": "doc", "text": guarantee[:200]}])
     return RuleOutcome("warning", "说明书未找到质保年限章节", [])

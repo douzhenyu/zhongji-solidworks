@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from app.core.db import SessionLocal
@@ -135,6 +136,35 @@ def recover_interrupted(session: Session) -> int:
         {"status": "pending"}, synchronize_session=False
     )
     return int(count or 0)
+
+
+def sync_rule_engines(session: Session) -> int:
+    """Keep stored result metadata aligned with the current rule definitions."""
+    changed = 0
+    for rule in RULES:
+        expected = "vlm" if rule.source == "vlm" else "rule"
+        values = {
+            "engine": expected,
+            "domain": rule.domain,
+            "title": rule.title,
+            "is_starred": rule.is_starred,
+            "priority": rule.priority,
+        }
+        changed += (
+            session.query(RuleResult)
+            .filter(
+                RuleResult.rule_key == rule.rule_key,
+                or_(
+                    RuleResult.engine != expected,
+                    RuleResult.domain != rule.domain,
+                    RuleResult.title != rule.title,
+                    RuleResult.is_starred != rule.is_starred,
+                    RuleResult.priority != rule.priority,
+                ),
+            )
+            .update(values, synchronize_session=False)
+        )
+    return changed
 
 
 def push_event(

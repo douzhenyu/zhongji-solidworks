@@ -53,6 +53,32 @@ def test_rulesets_contract() -> None:
         assert required <= set(data["items"][0].keys())
 
 
+def test_existing_rule_rows_follow_new_engine_routing() -> None:
+    from app.core.db import SessionLocal
+    from app.models import Project, RuleResult
+    from app.services import task_service
+
+    with TestClient(app):
+        session = SessionLocal()
+        try:
+            project = Project(id="p_engine_sync", name="sync", customer_inputs={})
+            session.add(project)
+            session.flush()
+            task_service.ensure_rule_rows(session, project.id)
+            session.flush()
+            session.query(RuleResult).filter_by(project_id=project.id, rule_key="DOOR-03").one().engine = "vlm"
+            session.query(RuleResult).filter_by(project_id=project.id, rule_key="TM-01").one().engine = "rule"
+            session.query(RuleResult).filter_by(project_id=project.id, rule_key="GEN-01").one().title = "旧标题"
+            session.flush()
+            assert task_service.sync_rule_engines(session) == 3
+            assert session.query(RuleResult).filter_by(project_id=project.id, rule_key="DOOR-03").one().engine == "rule"
+            assert session.query(RuleResult).filter_by(project_id=project.id, rule_key="TM-01").one().engine == "vlm"
+            assert session.query(RuleResult).filter_by(project_id=project.id, rule_key="GEN-01").one().title == "各分图钣金厚度标注完整性检查（排除总图）"
+        finally:
+            session.rollback()
+            session.close()
+
+
 def test_full_pipeline(real_docx_path) -> None:  # noqa: ANN001
     data_dir = real_docx_path.parent
     with TestClient(app) as client:

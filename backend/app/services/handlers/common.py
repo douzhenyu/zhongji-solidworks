@@ -1,4 +1,4 @@
-"""Per-rule handlers for the 22 rule-engine items (source != vlm).
+"""Per-rule handlers for the 34 rule-engine items (source != vlm).
 
 Each handler receives a ProjectContext and returns a RuleOutcome.
 Handlers prefer pass-with-evidence when data is consistent, warning when
@@ -38,8 +38,9 @@ def _thickness_set(comps: list[dict]) -> set[float]:
     out: set[float] = set()
     for comp in comps:
         for t in comp.get("thicknesses", []) or []:
+            value = t.get("thicknessMm") if isinstance(t, dict) else t
             try:
-                out.add(round(float(t), 2))
+                out.add(round(float(value), 2))
             except (TypeError, ValueError):
                 continue
     return out

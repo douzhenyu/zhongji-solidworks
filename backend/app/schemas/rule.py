@@ -27,6 +27,10 @@ class EvidenceAnchor(BaseModel):
     rect: dict | None = None
     text: str
     side: str | None = None  # manual/drawing
+    checkpoint: str | None = None
+    checkpoint_verdict: str | None = None
+    source_url: str | None = None
+    checked_at: str | None = None
 
 
 class RuleResultOut(BaseModel):
