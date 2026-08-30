@@ -35,12 +35,15 @@ class Settings:
     dashscope_api_key: str
     vlm_dry_run: bool
     png_cache_dir: Path
+    standards_live_lookup: bool = True
+    standards_timeout_s: float = 6.0
     page_render_dpi: int = 150
     png_max_long_edge: int = 2200
     vlm_concurrency: int = 3
     vlm_temperature: float = 0.0
     vlm_max_attempts: int = 3  # 1 initial + 2 retries
     vlm_retry_backoff_s: list[int] = field(default_factory=lambda: [3, 9])
+    vlm_timeout_s: float = 240.0  # multi-image reasoning models need well over 60s
     api_prefix: str = "/api/v1"
     app_version: str = "1.0.0"
 
@@ -61,6 +64,10 @@ def load_settings() -> Settings:
         dashscope_api_key=os.environ.get("DASHSCOPE_API_KEY", ""),
         vlm_dry_run=os.environ.get("VLM_DRY_RUN", "") in ("1", "true", "TRUE", "yes"),
         png_cache_dir=png_cache_dir,
+        standards_live_lookup=os.environ.get("STANDARDS_LIVE_LOOKUP", "1")
+        not in ("0", "false", "FALSE", "no"),
+        standards_timeout_s=float(os.environ.get("STANDARDS_TIMEOUT_S", "6")),
+        vlm_timeout_s=float(os.environ.get("VLM_TIMEOUT_S", "240")),
     )
 
 

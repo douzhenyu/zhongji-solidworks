@@ -85,11 +85,13 @@ class VLMClient:
             self._client = AsyncOpenAI(
                 base_url=self.settings.vlm_base_url,
                 api_key=self.settings.dashscope_api_key,
-                timeout=60.0,
+                timeout=self.settings.vlm_timeout_s,
             )
         return self._client
 
-    async def _chat_once(self, prompt: str, images: list[RenderedPage]) -> str:
+    async def _chat_once(self, prompt: str, images: list[RenderedPage]) -> tuple[str, dict]:
+        """One chat completion. Returns (content, api_usage) — usage comes from the
+        API response, not the model's JSON payload."""
         content: list[dict] = [{"type": "text", "text": prompt}]
         for img in images:
             content.append(
@@ -104,7 +106,12 @@ class VLMClient:
             temperature=self.settings.vlm_temperature,
             response_format={"type": "json_object"},
         )
-        return response.choices[0].message.content or ""
+        usage = response.usage
+        api_usage = {
+            "prompt_tokens": int(usage.prompt_tokens or 0),
+            "completion_tokens": int(usage.completion_tokens or 0),
+        } if usage else {}
+        return response.choices[0].message.content or "", api_usage
 
     async def chat_json(self, prompt: str) -> dict:
         """Run one text-only structured extraction through the configured model."""
@@ -113,7 +120,8 @@ class VLMClient:
         async with self._semaphore:
             for attempt in range(self.settings.vlm_max_attempts):
                 try:
-                    return extract_json_payload(await self._chat_once(prompt, []))
+                    text, _ = await self._chat_once(prompt, [])
+                    return extract_json_payload(text)
                 except Exception as exc:  # noqa: BLE001 - extraction safely falls back to rules
                     logger.warning("text extraction failed attempt=%s: %s", attempt + 1, exc)
                     if attempt < len(self.settings.vlm_retry_backoff_s):
@@ -224,9 +232,9 @@ class VLMClient:
             last_error: str | None = None
             for attempt in range(self.settings.vlm_max_attempts):
                 try:
-                    text = await self._chat_once(prompt, rendered)
+                    text, api_usage = await self._chat_once(prompt, rendered)
                     raw = extract_json_payload(text)
-                    return self._finalize(raw, rendered, start, attempt + 1)
+                    return self._finalize(raw, rendered, start, attempt + 1, api_usage)
                 except RateLimitError:
                     last_error = "VLM 限速(429)"
                     delay = min(60.0, 5.0 * (2**attempt))
@@ -256,6 +264,7 @@ class VLMClient:
         rendered: list[RenderedPage],
         start: float,
         attempts: int,
+        api_usage: dict | None = None,
     ) -> VLMOutcome:
         verdict = str(raw.get("verdict", "warning")).lower()
         if verdict not in ALLOWED_VERDICTS:
@@ -277,7 +286,7 @@ class VLMClient:
                     "text": str(item.get("text", ""))[:400],
                 }
             )
-        usage = raw.get("usage") or {}
+        usage = api_usage or raw.get("usage") or {}
         tokens_in = int(usage.get("prompt_tokens") or 0)
         tokens_out = int(usage.get("completion_tokens") or 0)
         cost = (tokens_in * VLM_PRICE_IN_PER_M + tokens_out * VLM_PRICE_OUT_PER_M) / 1_000_000
