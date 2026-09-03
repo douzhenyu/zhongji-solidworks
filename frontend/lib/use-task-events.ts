@@ -5,6 +5,7 @@ import { api, USE_MOCK, type RuleResultView, type TaskStatus, type Verdict } fro
 import { mockApi } from '@/mocks/db';
 
 export interface TaskEventHandlers {
+  onOpen?: () => void | Promise<void>;
   onRuleDone: (ruleKey: string, verdict: Verdict) => void;
   onTaskStatus: (status: TaskStatus) => void;
 }
@@ -26,6 +27,7 @@ export function useTaskEvents(projectId: string | undefined, handlers: TaskEvent
 
     if (USE_MOCK) {
       setConnected(true);
+      void handlersRef.current.onOpen?.();
       const unsubscribe = mockApi.subscribe(projectId, (ev) => {
         if (ev.type === 'rule_done') {
           handlersRef.current.onRuleDone(ev.rule_key, ev.verdict);
@@ -44,7 +46,10 @@ export function useTaskEvents(projectId: string | undefined, handlers: TaskEvent
 
     const connect = () => {
       es = new EventSource(api.eventsUrl(projectId));
-      es.onopen = () => setConnected(true);
+      es.onopen = () => {
+        setConnected(true);
+        void handlersRef.current.onOpen?.();
+      };
       es.onerror = () => {
         setConnected(false);
         // 浏览器自动重连；仅兜底清理

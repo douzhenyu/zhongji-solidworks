@@ -1,0 +1,12 @@
+{
+  "scope": {
+    "description": "Bounded component, material, body, transform and bounds inventory when no drawing-specific pair rules exist"
+  },
+  "processAnalysis": {
+    "strategy": "rules-bounded-inventory-only",
+    "maxCandidatePairs": 0,
+    "requiresMetalPair": false,
+    "mechanicalFastenerExclusionPathContains": [],
+    "candidateGroups": []
+  }
+}

@@ -50,11 +50,11 @@ export function ReviewPage() {
       setDetail(d);
       setRules(rs);
       setLoadError(null);
-      if (!selectedKey && rs.length > 0) {
-        const first = rs[0];
-        setSelectedKey(first.rule_key);
-        setSelectedDetail(first);
-        detailCache.current.set(first.rule_key, first);
+      const selected = (selectedKey && rs.find((item) => item.rule_key === selectedKey)) || rs[0];
+      if (selected) {
+        if (!selectedKey) setSelectedKey(selected.rule_key);
+        setSelectedDetail(selected);
+        detailCache.current.set(selected.rule_key, selected);
       }
     } catch (e) {
       setLoadError(e instanceof Error ? e.message : '加载失败');
@@ -74,8 +74,15 @@ export function ReviewPage() {
         return mergeRuleEvent(prev, ruleKey, verdict, (k) => detailCache.current.get(k) ?? cached);
       });
       setSelectedDetail((prev) => (prev?.rule_key === ruleKey ? { ...prev, verdict, status: 'done' } : prev));
+      void api.getRuleResult(id, ruleKey).then((fresh) => {
+        detailCache.current.set(ruleKey, fresh);
+        setRules((prev) => prev.map((item) => (item.rule_key === ruleKey ? fresh : item)));
+        setSelectedDetail((prev) => (prev?.rule_key === ruleKey ? fresh : prev));
+      }).catch(() => {
+        /* SSE 的终态乐观更新已生效；详情可在下次页面加载时恢复 */
+      });
     },
-    [],
+    [id],
   );
 
   const handleTaskStatus = useCallback(
@@ -89,8 +96,12 @@ export function ReviewPage() {
   );
 
   const { connected, lastBeat } = useTaskEvents(
-    detail?.project.status === 'running' || detail?.project.status === 'aggregating' ? id : undefined,
-    { onRuleDone: handleRuleDone, onTaskStatus: handleTaskStatus },
+    detail?.project.status === 'running' ||
+      detail?.project.status === 'aggregating' ||
+      rules.some((rule) => rule.status === 'running')
+      ? id
+      : undefined,
+    { onOpen: load, onRuleDone: handleRuleDone, onTaskStatus: handleTaskStatus },
   );
 
   /* ---------- 选中项详情（懒加载 + 缓存） ---------- */
@@ -118,7 +129,7 @@ export function ReviewPage() {
 
   /* ---------- 证据跳转（AC-02） ---------- */
   const jumpToEvidence = useCallback((anchor: EvidenceAnchor, index: number) => {
-    if (anchor.type === 'pdf' && anchor.file_id && anchor.rect && anchor.page != null) {
+    if ((anchor.type === 'pdf' || anchor.type === 'doc') && anchor.file_id && anchor.rect && anchor.page != null) {
       setActiveEvIndex(index);
       setTarget({
         fileId: anchor.file_id,
@@ -304,7 +315,6 @@ export function ReviewPage() {
           <div className="min-h-0 min-w-0 border-r border-line">
             <RuleList
               rules={rules}
-              perDomain={detail.per_domain_summary ?? []}
               selectedKey={selectedKey}
               onSelect={(k) => void selectRule(k)}
             />

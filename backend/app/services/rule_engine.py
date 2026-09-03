@@ -24,6 +24,7 @@ from app.services.doc_parser import (
     extract_manual,
     extract_pdf_texts,
 )
+from app.services.fact_layer import FactBundle
 from app.services.handlers import HANDLERS, RuleOutcome
 from app.services.standards_registry import OfficialStandardsRegistry
 
@@ -56,6 +57,8 @@ class ProjectContext:
     manual: ManualDoc | None = None
     manual_path: str | None = None
     manual_facts: dict = field(default_factory=dict)
+    fact_bundle: FactBundle | None = None
+    trademark_facts: dict = field(default_factory=dict)
     standards_registry: OfficialStandardsRegistry | None = None
     json_props: dict[str, dict[str, str]] = field(default_factory=dict)
     json_file_ids: dict[str, str] = field(default_factory=dict)
@@ -237,10 +240,19 @@ def resolve_doc_anchor(ctx: ProjectContext, anchor_expr: str) -> str:
         if ratings:
             return "净重/总重基准: " + json.dumps(ratings, ensure_ascii=False)
     if "doc:section.9.testing" in expr and manual:
-        line = manual.find_around("试验") or manual.find_around("TEST")
-        return f"试验基准: {line[:200]}" if line else ""
+        values = manual.extract_testing_values()
+        return "试验基准: " + json.dumps(values, ensure_ascii=False) if values else ""
     if "input:tech_req" in expr:
-        return "客户技术要求: " + (ctx.inputs.get("tech_req") or "")[:300]
+        customer_text = (
+            ctx.fact_bundle.customer_text
+            if ctx.fact_bundle
+            else "；".join(
+                str(ctx.inputs.get(key) or "").strip()
+                for key in ("tech_req", "new_material")
+                if str(ctx.inputs.get(key) or "").strip()
+            )
+        )
+        return "客户要求: " + customer_text[:2000]
     if "spatial:" in expr and "sheetMetalThicknesses" in expr:
         match = re.search(r"spatial:(\w+)/", expr)
         if match:

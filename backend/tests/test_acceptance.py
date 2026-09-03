@@ -164,8 +164,8 @@ class TestAC03BothSidesEvidence:
             assert any(t for t in texts), "evidence text empty"
 
 
-class TestAC04TrademarkVLM:
-    def test_trademark_rules_use_vlm_with_evidence(self, full_pid):
+class TestAC04TrademarkReview:
+    def test_all_trademark_rules_use_vlm(self, full_pid):
         with TestClient(app) as client:
             items = _rules_items(client, full_pid)
             tm = [i for i in items if i["rule_key"].startswith("TM-")]
@@ -173,14 +173,17 @@ class TestAC04TrademarkVLM:
             for item in tm:
                 assert item["engine"] == "vlm", f"{item['rule_key']} engine={item['engine']}"
                 assert item["verdict"] in TERMINAL and item["verdict"] != "pending"
-                assert item["vlm_raw"] is not None, f"{item['rule_key']} vlm_raw missing"
-                assert item["evidence"], f"{item['rule_key']} no evidence text"
-                assert any(ev.get("text") for ev in item["evidence"])
+                if item["vlm_raw"] is None:
+                    assert item["verdict"] == "warning"
+                    assert "缺失" in item["conclusion"] or "未提供" in item["conclusion"]
+                else:
+                    assert item["evidence"], f"{item['rule_key']} no evidence text"
+                    assert any(ev.get("text") for ev in item["evidence"])
 
 
 class TestAC05VlmDegradation:
     def test_vlm_client_without_key_degrades_to_review(self):
-        """AC-05: unconfigured VLM returns skipped(需人工复核), never crashes."""
+        """AC-05: unconfigured VLM reaches a terminal manual-review result."""
         import asyncio
         from dataclasses import replace
 
@@ -190,18 +193,19 @@ class TestAC05VlmDegradation:
         offline = replace(settings, vlm_dry_run=False, dashscope_api_key="")
         assert offline.dashscope_api_key == ""
         outcome = asyncio.run(VLMClient(offline).call("p", "t", "/tmp/x.pdf", [1]))
-        assert outcome.verdict == "skipped"
+        assert outcome.verdict == "warning"
+        assert outcome.status == "done"
         assert "人工复核" in (outcome.error or "") + (outcome.conclusion or "")
 
     def test_missing_pdf_rules_skipped_but_rest_finish(self, no_pdf_pid):
-        """缺 PDF -> VLM 规则项 skipped；其余规则项不被阻塞（AC-05 尾款）。"""
+        """缺 PDF -> VLM 规则项终态待确认；其余规则项不被阻塞（AC-05 尾款）。"""
         with TestClient(app) as client:
             items = _rules_items(client, no_pdf_pid)
             assert len(items) == 40
             vlm_items = [i for i in items if i["engine"] == "vlm"]
             assert vlm_items, "expected vlm-classified items"
-            assert all(i["verdict"] == "skipped" for i in vlm_items), (
-                [(i["rule_key"], i["verdict"]) for i in vlm_items if i["verdict"] != "skipped"]
+            assert all(i["verdict"] == "warning" and i["status"] == "done" for i in vlm_items), (
+                [(i["rule_key"], i["verdict"], i["status"]) for i in vlm_items]
             )
             engine_items = [i for i in items if i["engine"] == "rule"]
             blocked = [i for i in engine_items if i["verdict"] not in TERMINAL]
@@ -451,7 +455,7 @@ class TestErrorFlows:
             assert resp.json()["code"] == 4090
 
     def test_rerun_warning_item_twice_then_limit(self, full_pid):
-        """rerun 幂等键 rule_key：warning 项可重跑 2 次，第 3 次 409；pass 项 409。"""
+        """fail/warning 项可重跑，warning 第 3 次 409；pass 项 409。"""
         with TestClient(app) as client:
             items = _rules_items(client, full_pid)
             warning_item = next(i for i in items if i["verdict"] == "warning")
@@ -471,6 +475,9 @@ class TestErrorFlows:
             third = client.post(f"/api/v1/projects/{full_pid}/rules/{key}/rerun")
             assert third.status_code == 409
             assert third.json()["code"] == 4090
+            fail_item = next(i for i in items if i["verdict"] == "fail")
+            resp = client.post(f"/api/v1/projects/{full_pid}/rules/{fail_item['rule_key']}/rerun")
+            assert resp.status_code == 202, resp.text
             # pass items are not rerunnable
             pass_item = next(i for i in items if i["verdict"] == "pass")
             resp = client.post(f"/api/v1/projects/{full_pid}/rules/{pass_item['rule_key']}/rerun")

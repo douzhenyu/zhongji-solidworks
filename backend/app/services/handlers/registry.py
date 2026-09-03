@@ -1,4 +1,4 @@
-"""Handler registry for 34 rule-engine items; trademark remains VLM-only."""
+"""Handler registry for deterministic rule-engine items."""
 
 from app.services.handlers.drawing import (
     h_chas_01,

@@ -1,0 +1,120 @@
+{
+  "schemaVersion": "1.0",
+  "ruleSetId": "20GP_GENERAL_ASSEMBLY_2026_08",
+  "applicability": {
+    "drawingRole": "GENERAL_ASSEMBLY",
+    "containerTypes": ["20GP"],
+    "drawingNumberPattern": "^[A-Z0-9]+G$",
+    "excludedContainerTypes": ["40HC"]
+  },
+  "tolerances": {
+    "linearDimensionMm": 1.0,
+    "massKg": 1.0,
+    "capacityM3": 0.1,
+    "sheetMetalThicknessMm": 0.05,
+    "spatialGroupingMm": 25.0,
+    "contactMm": 0.05
+  },
+  "specificationFields": [
+    {"id": "issue", "locator": {"part": "word/document.xml", "regex": "(?i)(?:26A-00|21A-00)"}, "expected": "26A-00"},
+    {"id": "externalLengthMm", "locator": {"section": "5.1 Dimensions", "regex": "6,?058"}, "expected": 6058},
+    {"id": "externalWidthMm", "locator": {"section": "5.1 Dimensions", "regex": "2,?438"}, "expected": 2438},
+    {"id": "externalHeightMm", "locator": {"section": "5.1 Dimensions", "regex": "2,?591"}, "expected": 2591},
+    {"id": "internalLengthMm", "locator": {"section": "5.1 Dimensions", "regex": "5,?898"}, "expected": 5898},
+    {"id": "internalWidthMm", "locator": {"section": "5.1 Dimensions", "regex": "2,?352"}, "expected": 2352},
+    {"id": "internalHeightMm", "locator": {"section": "5.1 Dimensions", "regex": "2,?393"}, "expected": 2393},
+    {"id": "doorOpeningWidthMm", "locator": {"section": "5.1 Dimensions", "regex": "2,?340"}, "expected": 2340},
+    {"id": "doorOpeningHeightMm", "locator": {"section": "5.1 Dimensions", "regex": "2,?280"}, "expected": 2280},
+    {"id": "capacityM3", "locator": {"section": "5.1 Dimensions", "regex": "33\\.2"}, "expected": 33.2},
+    {"id": "maximumGrossWeightKg", "locator": {"section": "5.5 Ratings", "regex": "30,?480"}, "expected": 30480},
+    {"id": "maximumPayloadKg", "locator": {"section": "5.5 Ratings", "regex": "28,?380"}, "expected": 28380},
+    {"id": "tareWeightKg", "locator": {"section": "5.5 Ratings", "regex": "2,?100"}, "expected": 2100},
+    {"id": "stackingTestLoadKg", "locator": {"section": "5.5 Ratings", "regex": "97,?200"}, "expected": 97200},
+    {"id": "floorStrengthKg", "locator": {"section": "9.3 Floor", "regex": "7,?260"}, "expected": 7260}
+  ],
+  "arrangementRules": [
+    {
+      "id": "GA-LOCKROD-SPATIAL",
+      "title": "每扇门两根锁杆，共四根",
+      "selectorContains": ["GP锁杆部件-"],
+      "componentLevel": "assemblyOccurrence",
+      "expectedCount": 4,
+      "groupAxis": "Z",
+      "expectedGroups": 2,
+      "expectedPerGroup": 2
+    },
+    {
+      "id": "GA-VENT-SPATIAL",
+      "title": "左右侧墙各一个通风器并位于从箱外看右端",
+      "selectorContains": ["S050001_通风器"],
+      "componentLevel": "leaf",
+      "expectedCount": 2,
+      "groupAxis": "Z",
+      "expectedGroups": 2,
+      "expectedPerGroup": 1,
+      "endRule": {"longitudinalAxis": "X", "leftWallExpectedEnd": "MAX", "rightWallExpectedEnd": "MIN", "orientationRequiresReview": true}
+    },
+    {
+      "id": "GA-FLOOR-NAIL-SPATIAL",
+      "title": "地板钉端排每排六颗，其余每排四颗",
+      "selectorContains": ["_地板钉-"],
+      "componentLevel": "parentAssembly",
+      "expectedParentCounts": [4, 6],
+      "expectedEndParentCount": 12,
+      "expectedInteriorParentCount": 32
+    },
+    {
+      "id": "GA-LASHING-RING-SPATIAL",
+      "title": "四根顶/底侧梁各五个绳环",
+      "selectorContains": ["S060001_绳钩", "绳环"],
+      "componentLevel": "leaf",
+      "expectedCount": 20,
+      "groupAxes": ["Y", "Z"],
+      "expectedGroups": 4,
+      "expectedPerGroup": 5
+    }
+  ],
+  "thicknessRule": {
+    "id": "GA-THICKNESS-PERSISTENT",
+    "requiresModelSheetMetalFeature": true,
+    "requiresDrawingDimension": true,
+    "requiresPersistentReference": true,
+    "dimensionTextPatterns": ["(?i)T\\s*[=:]?\\s*([0-9]+(?:\\.[0-9]+)?)", "(?i)THK\\s*([0-9]+(?:\\.[0-9]+)?)", "板厚\\s*([0-9]+(?:\\.[0-9]+)?)"]
+  },
+  "processAnalysis": {
+    "strategy": "rules-bounded-candidates",
+    "maxCandidatePairs": 300,
+    "requiresMetalPair": true,
+    "mechanicalFastenerExclusionPathContains": ["螺栓", "螺钉", "铆钉", "螺母", "垫圈", "BOLT", "SCREW", "RIVET"],
+    "candidateGroups": [
+      {
+        "id": "GA-SEAL-FLOOR-PERIMETER",
+        "process": "SEAL",
+        "componentAPathContains": ["B100001_地板组件"],
+        "componentBPathContains": ["B130306_底侧梁", "E181201_门槛", "F140401_20前端下梁"],
+        "maxPairs": 80
+      },
+      {
+        "id": "GA-SEAL-ROOF-PERIMETER",
+        "process": "SEAL",
+        "componentAPathContains": ["R010501_顶板"],
+        "componentBPathContains": ["S040101_顶侧梁", "E090101_门楣", "F200201_前端楣板梁"],
+        "maxPairs": 80
+      },
+      {
+        "id": "GA-WELD-END-FRAME-TO-RAILS",
+        "process": "WELD",
+        "componentAPathContains": ["E010101_后角柱", "E011001_后角柱", "F050201_前角柱", "F052001_前角柱"],
+        "componentBPathContains": ["S040101_顶侧梁", "B130306_底侧梁"],
+        "maxPairs": 80
+      },
+      {
+        "id": "GA-WELD-PANELS-TO-FRAME",
+        "process": "WELD",
+        "componentAPathContains": ["R010501_顶板", "S010101_四波板", "S010102_四波板", "S030101_有孔四波板"],
+        "componentBPathContains": ["S040101_顶侧梁", "E090101_门楣", "F200201_前端楣板梁", "B130306_底侧梁"],
+        "maxPairs": 120
+      }
+    ]
+  }
+}

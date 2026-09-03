@@ -53,7 +53,7 @@ export function FileStep({ files, onChange }: { files: DraftFile[]; onChange: (f
       <div>
         <h3 className="text-base font-medium text-fg">选择图纸文件</h3>
         <p className="mt-0.5 text-sm text-muted">
-          至少 1 个文件。建议上传说明书 DOCX + 装配三件套（图纸 PDF / 结构 JSON / 空间 JSON）+ 商标图。
+          至少 1 个文件。建议上传说明书 DOCX + 装配三件套（图纸 PDF / 结构 JSON / 空间 JSON）+ 商标图 PDF。
         </p>
       </div>
 

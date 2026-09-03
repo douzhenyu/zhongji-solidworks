@@ -28,6 +28,7 @@ def test_source_split_34_6() -> None:
     assert len(engine) == 34
     assert len(vlm) == 6
     assert all(r.rule_key.startswith("TM-") for r in vlm)
+    assert rule_by_key("TM-01") in vlm
 
 
 def test_domain_distribution() -> None:

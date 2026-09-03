@@ -35,6 +35,9 @@ class Settings:
     dashscope_api_key: str
     vlm_dry_run: bool
     png_cache_dir: Path
+    trademark_vlm_provider: str = "codex_cli"
+    codex_cli_path: str = "codex"
+    codex_model: str = "gpt-5.6-sol"
     standards_live_lookup: bool = True
     standards_timeout_s: float = 6.0
     page_render_dpi: int = 150
@@ -43,7 +46,7 @@ class Settings:
     vlm_temperature: float = 0.0
     vlm_max_attempts: int = 3  # 1 initial + 2 retries
     vlm_retry_backoff_s: list[int] = field(default_factory=lambda: [3, 9])
-    vlm_timeout_s: float = 240.0  # multi-image reasoning models need well over 60s
+    vlm_timeout_s: float = 330.0  # direct PDF first byte may take up to 300s
     api_prefix: str = "/api/v1"
     app_version: str = "1.0.0"
 
@@ -64,10 +67,13 @@ def load_settings() -> Settings:
         dashscope_api_key=os.environ.get("DASHSCOPE_API_KEY", ""),
         vlm_dry_run=os.environ.get("VLM_DRY_RUN", "") in ("1", "true", "TRUE", "yes"),
         png_cache_dir=png_cache_dir,
+        trademark_vlm_provider=os.environ.get("TRADEMARK_VLM_PROVIDER", "codex_cli").strip().lower(),
+        codex_cli_path=os.environ.get("CODEX_CLI_PATH", "codex").strip() or "codex",
+        codex_model=os.environ.get("CODEX_MODEL", "gpt-5.6-sol").strip() or "gpt-5.6-sol",
         standards_live_lookup=os.environ.get("STANDARDS_LIVE_LOOKUP", "1")
         not in ("0", "false", "FALSE", "no"),
         standards_timeout_s=float(os.environ.get("STANDARDS_TIMEOUT_S", "6")),
-        vlm_timeout_s=float(os.environ.get("VLM_TIMEOUT_S", "240")),
+        vlm_timeout_s=float(os.environ.get("VLM_TIMEOUT_S", "330")),
     )
 
 

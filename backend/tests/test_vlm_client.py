@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import asyncio
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
 from app.core.config import Settings
 from app.services.prompts import build_prompt, extract_json_payload
-from app.services.vlm_client import VLMClient, render_pdf_pages
+from app.services.vlm_client import RenderedPage, VLMClient, render_pdf_pages
 
 
 def _settings(dry_run: bool, key: str | None = None) -> Settings:
@@ -42,7 +43,7 @@ def test_dry_run_returns_mock(real_pdf_path) -> None:  # noqa: ANN001
     assert outcome.evidence and outcome.evidence[0]["type"] == "pdf"
 
 
-def test_missing_key_returns_skipped(real_pdf_path) -> None:  # noqa: ANN001
+def test_missing_key_finishes_as_manual_review(real_pdf_path) -> None:  # noqa: ANN001
     client = VLMClient(_settings(dry_run=False, key=""))
     outcome = asyncio.run(
         client.call(
@@ -52,8 +53,9 @@ def test_missing_key_returns_skipped(real_pdf_path) -> None:  # noqa: ANN001
             pages=[1],
         )
     )
-    assert outcome.status == "skipped"
-    assert outcome.verdict == "skipped"
+    assert outcome.status == "done"
+    assert outcome.verdict == "warning"
+    assert "人工复核" in outcome.conclusion
 
 
 def test_render_pdf_pages(real_pdf_path) -> None:  # noqa: ANN001
@@ -66,6 +68,29 @@ def test_render_pdf_pages(real_pdf_path) -> None:  # noqa: ANN001
 def test_render_pdf_page_out_of_range(real_pdf_path) -> None:  # noqa: ANN001
     rendered = render_pdf_pages(str(real_pdf_path), pages=[999], dpi=150)
     assert rendered == []
+
+
+def test_qwen_1000_bbox_maps_to_rotated_pdf_user_space() -> None:
+    page = RenderedPage(
+        page=1,
+        png_b64="",
+        pdf_width=1190.52,
+        pdf_height=841.92,
+        media_height=1190.52,
+        derotation=(0.0, 1.0, -1.0, 0.0, 841.92, 0.0),
+    )
+
+    rect = VLMClient._evidence_rect(  # noqa: SLF001
+        {"x": 156, "y": 326, "w": 114, "h": 156},
+        page,
+    )
+
+    assert rect == pytest.approx({
+        "x": 436.11456,
+        "y": 869.07962,
+        "w": 131.33952,
+        "h": 135.71928,
+    })
 
 
 def test_extract_json_payload() -> None:
@@ -89,3 +114,26 @@ def test_build_prompt_contains_anchor() -> None:
     prompt = build_prompt("tm_marking_color", "检查颜色", "外面漆颜色: 白")
     assert "外面漆颜色: 白" in prompt
     assert "json" in prompt.lower()
+
+
+def test_failed_vlm_call_reports_internal_attempt_count(real_pdf_path) -> None:  # noqa: ANN001
+    client = VLMClient(replace(
+        _settings(dry_run=False),
+        vlm_max_attempts=2,
+        vlm_retry_backoff_s=[],
+    ))
+
+    async def invalid_json(prompt, images):  # noqa: ANN001
+        return "not json", {}
+
+    client._chat_once = invalid_json  # type: ignore[method-assign]  # noqa: SLF001
+    outcome = asyncio.run(
+        client.call("gen_weld_notes", "焊接", str(real_pdf_path), [1])
+    )
+
+    assert outcome.vlm_attempts == 2
+
+
+def test_openai_sdk_retries_are_disabled() -> None:
+    client = VLMClient(_settings(dry_run=False))._get_client()  # noqa: SLF001
+    assert client.max_retries == 0

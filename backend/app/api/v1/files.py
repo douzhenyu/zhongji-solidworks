@@ -15,6 +15,7 @@ from app.core.config import settings
 from app.core.logging import get_logger
 from app.models import ProjectFile
 from app.schemas.common import ApiError
+from app.services.manual_pdf import manual_pdf_path
 
 logger = get_logger(__name__)
 
@@ -35,8 +36,11 @@ def _load_file(session: Session, file_id: str) -> ProjectFile:
 @router.get("/files/{file_id}")
 def get_file(file_id: str, range: str | None = None, session: Session = Depends(get_session)) -> Response:
     row = _load_file(session, file_id)
-    path = Path(row.path)
-    media_type = "application/pdf" if row.kind in ("pdf", "trademark") else "application/octet-stream"
+    path = manual_pdf_path(row) if row.kind == "docx" else Path(row.path)
+    media_type = (
+        "application/pdf" if row.kind in ("pdf", "trademark", "docx")
+        else "application/octet-stream"
+    )
     size = path.stat().st_size
 
     if not range:
@@ -91,7 +95,8 @@ def _render_page(row: ProjectFile, page: int, dpi: int) -> Path:
     cache_path = settings.png_cache_dir / f"{row.sha256[:16]}-p{page}-{dpi}.png"
     if cache_path.exists():
         return cache_path
-    with fitz.open(row.path) as pdf:
+    source_path = manual_pdf_path(row) if row.kind == "docx" else Path(row.path)
+    with fitz.open(source_path) as pdf:
         if page < 1 or page > pdf.page_count:
             raise ApiError(404, f"page {page} out of range (1..{pdf.page_count})", http_status=404)
         pdf_page = pdf[page - 1]

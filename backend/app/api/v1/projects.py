@@ -4,16 +4,18 @@ from __future__ import annotations
 
 import asyncio
 import json
+from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, Query, Request
-from fastapi.responses import StreamingResponse
+from fastapi.responses import Response, StreamingResponse
 from sqlalchemy.orm import Session
 
 from app.api.v1.deps import get_session, ok, project_to_dict, project_with_files_to_dict
-from app.models import JobEvent, Project, ProjectFile
+from app.models import JobEvent, Project, ProjectFile, RuleResult
 from app.schemas.common import ApiError
 from app.schemas.project import CreateProjectRequest
 from app.services import task_service
+from app.services.annotated_pdf import build_annotated_pdf
 from app.workers.worker import Job, Runner
 
 router = APIRouter(tags=["projects"])
@@ -74,6 +76,16 @@ def get_project(project_id: str, session: Session = Depends(get_session)) -> dic
     )
 
 
+@router.delete("/projects/{project_id}")
+def delete_project(project_id: str, session: Session = Depends(get_session)) -> dict:
+    project, _ = _load_project(session, project_id)
+    if project.status in ("running", "aggregating"):
+        raise ApiError(4090, "任务正在执行，不能删除", http_status=409)
+    session.delete(project)
+    session.commit()
+    return ok({"project_id": project_id, "deleted": True})
+
+
 @router.post("/projects/{project_id}/start")
 def start_project(project_id: str, session: Session = Depends(get_session)) -> dict:
     result = task_service.start_project(session, project_id)
@@ -89,7 +101,8 @@ async def stream_events(
     request: Request,
     session: Session = Depends(get_session),
 ) -> StreamingResponse:
-    last_id = _last_event_id(session, project_id)
+    resume_id = request.headers.get("last-event-id", "")
+    last_id = int(resume_id) if resume_id.isdigit() else _last_event_id(session, project_id)
 
     async def event_stream():
         nonlocal last_id
@@ -105,13 +118,16 @@ async def stream_events(
             )
             for row in rows:
                 payload = {"rule_key": row.rule_key, **row.payload}
-                yield f"event: {row.event_type}\ndata: {json.dumps(payload, ensure_ascii=False)}\n\n"
+                yield (
+                    f"id: {row.id}\nevent: {row.event_type}\n"
+                    f"data: {json.dumps(payload, ensure_ascii=False)}\n\n"
+                )
                 last_id = row.id
                 heartbeat_elapsed = 0.0
             if not rows:
                 heartbeat_elapsed += 0.5
                 if heartbeat_elapsed >= 30:
-                    yield ": heartbeat\n\n"
+                    yield "event: heartbeat\ndata: {}\n\n"
                     heartbeat_elapsed = 0.0
             await asyncio.sleep(0.5)
 
@@ -122,13 +138,27 @@ async def stream_events(
     )
 
 
-@router.get("/projects/{project_id}/report")
+@router.get("/projects/{project_id}/report", response_model=None)
 def get_report(
     project_id: str,
-    format: str = Query("md", pattern="^(md|json)$"),
+    format: str = Query("md", pattern="^(md|json|pdf)$"),
     session: Session = Depends(get_session),
-) -> dict:
-    project, _ = _load_project(session, project_id)
+) -> dict | Response:
+    project, files = _load_project(session, project_id)
+    if format == "pdf":
+        results = (
+            session.query(RuleResult)
+            .filter_by(project_id=project.id)
+            .order_by(RuleResult.rule_key)
+            .all()
+        )
+        content = build_annotated_pdf(project.name, files, results)
+        filename = quote(f"审图批注-{project.name}.pdf")
+        return Response(
+            content,
+            media_type="application/pdf",
+            headers={"Content-Disposition": f"attachment; filename*=UTF-8''{filename}"},
+        )
     return ok(task_service.report_data(session, project, format))
 
 

@@ -12,7 +12,9 @@ from dataclasses import replace
 import ijson
 
 from app.services.doc_parser import ManualDoc, extract_drawing_facts, extract_manual
-from app.services.rule_engine import ProjectContext, rule_by_key, run_rule
+from app.services.rule_engine import ProjectContext, resolve_doc_anchor, rule_by_key, run_rule
+from app.services.vlm_client import VLMOutcome
+from app.workers.worker import _adjudicate_tm06
 
 ENGINE_KEYS_TO_TEST = [
     "MAN-01", "MAN-03", "MAN-04", "MAN-05", "MAN-06",
@@ -93,6 +95,56 @@ def test_engine_evidence_has_text(real_api_path, real_spatial_path, real_docx_pa
     outcome = run_rule(ctx, rule)
     assert outcome.evidence, "TOT-03 evidence must not be empty"
     assert all("text" in ev for ev in outcome.evidence)
+
+
+def test_tm06_anchor_extracts_section_9_test_values(real_docx_path) -> None:  # noqa: ANN001
+    ctx = ProjectContext(project_id="tm06", manual=extract_manual(str(real_docx_path)))
+
+    anchor = resolve_doc_anchor(ctx, "doc:section.9.testing")
+
+    assert '"stacking_test_kg_per_post": 97200.0' in anchor
+    assert '"allowable_stacking_load_1_8g_kg": 216000.0' in anchor
+    assert '"transverse_racking_test_force_n": 150000.0' in anchor
+
+
+def test_tm06_is_locally_adjudicated_with_manual_and_same_plate_evidence(real_docx_path) -> None:  # noqa: ANN001
+    raw_evidence = [
+        {
+            "page": 1,
+            "rect": {"x": 0.2, "y": 0.2, "w": 0.2, "h": 0.05},
+            "text": "TM-06 CSC allowable_stacking_load_1_8g: 216000 KG",
+        },
+        {
+            "page": 1,
+            "rect": {"x": 0.2, "y": 0.58, "w": 0.2, "h": 0.022},
+            "text": "TM-06 CSC transverse_racking_test_force: 150000 N",
+        },
+    ]
+    outcome = VLMOutcome(
+        verdict="warning",
+        conclusion="模型原始结论",
+        vlm_raw={
+            "facts": {
+                "csc_plate_title": "CSC SAFETY APPROVAL",
+                "csc_plate_rect": {"x": 0.1, "y": 0.1, "w": 0.5, "h": 0.5},
+                "allowable_stacking_load_1_8g_kg": 216000,
+                "transverse_racking_test_force_n": 150000,
+            },
+            "evidence": raw_evidence,
+        },
+        evidence=[
+            {"type": "pdf", "text": item["text"], "rect": item["rect"]}
+            for item in raw_evidence
+        ],
+    )
+
+    result = _adjudicate_tm06(outcome, extract_manual(str(real_docx_path)))
+
+    assert result.verdict == "pass"
+    assert "216,000 kg" in result.conclusion
+    assert "150,000 N" in result.conclusion
+    assert {item["type"] for item in result.evidence} == {"doc", "pdf"}
+    assert {item["checkpoint"] for item in result.evidence} == {"允许堆码载荷（1.8g）", "横向刚性试验力"}
 
 
 def test_chas01_finds_manual_range_and_fails_missing_drawing_depth(data_dir, real_docx_path) -> None:  # noqa: ANN001
@@ -762,6 +814,16 @@ def test_man01_compares_manual_version_to_total_and_part_numbers_to_total_bom(
         path = data_dir / name
         ctx.json_props[code] = _load_api_props(path)
         ctx.json_file_ids[code] = f"{code}-json"
+    ctx.trademark_facts = {
+        "marking_drawing_number": "000A22G1M",
+        "marking_drawing_number_evidence": {
+            "type": "pdf",
+            "file_id": "trademark-pdf",
+            "page": 1,
+            "rect": {"x": 1000, "y": 760, "w": 120, "h": 30},
+            "text": "DWG. NO. 000A22G1M",
+        },
+    }
 
     outcome = run_rule(ctx, rule_by_key("MAN-01"))
 
@@ -771,8 +833,18 @@ def test_man01_compares_manual_version_to_total_and_part_numbers_to_total_bom(
     assert "说明书 26A-00" in outcome.conclusion
     assert "总图 21A-00" in outcome.conclusion
     assert "000A22G1B 图号" not in outcome.conclusion
-    assert sum("总图 BOM 序号" in item["text"] for item in outcome.evidence) == 5
+    assert sum("总图 BOM 序号" in item["text"] for item in outcome.evidence) == 6
     assert sum("部件图标题栏图号=" in item["text"] for item in outcome.evidence) == 5
+    assert any("商标图标题栏图号=000A22G1M" in item["text"] for item in outcome.evidence)
+
+    ctx.trademark_facts["marking_drawing_number"] = "WRONG-NO"
+    mismatch = run_rule(ctx, rule_by_key("MAN-01"))
+    assert "商标图标题栏 WRONG-NO / 总图 BOM 000A22G1M" in mismatch.conclusion
+    assert next(
+        item["checkpoint_verdict"]
+        for item in mismatch.evidence
+        if item["checkpoint"] == "图号一致性"
+    ) == "fail"
 
 
 def test_drawing_facts_include_locatable_structured_annotations(real_api_path) -> None:  # noqa: ANN001
@@ -795,11 +867,12 @@ def test_gen01_compares_non_total_bom_thickness_through_item_binding() -> None:
             {
                 "kind": "bom", "item": "1", "drawing_no": part_code, "specification": "4",
                 "text": f"BOM 序号 1；图号 {part_code}；厚度/规格 4", "view": "图纸1", "sheet": "图纸1",
-                "page": 1, "rect": None, "attachments": [],
+                "page": 1, "rect": {"x": 100, "y": 100, "w": 20, "h": 10}, "attachments": [],
             },
             {
                 "kind": "note", "text": "1", "attached": True, "attachments": [attachment],
-                "view": "主视图", "sheet": "图纸1", "page": 1, "rect": None,
+                "view": "主视图", "sheet": "图纸1", "page": 1,
+                "rect": {"x": 10, "y": 20, "w": 8, "h": 8},
             },
             {
                 "kind": "dimension", "values": [4.0], "attached": True, "attachments": [attachment],
@@ -816,6 +889,8 @@ def test_gen01_compares_non_total_bom_thickness_through_item_binding() -> None:
     outcome = run_rule(ctx, rule)
     assert outcome.verdict == "fail"
     assert "B000001" in outcome.conclusion
+    missing_anchor = next(item for item in outcome.evidence if "图中序号 1" in item["text"])
+    assert missing_anchor["rect"] == {"x": 10, "y": 20, "w": 8, "h": 8}
 
 
 def test_gen02_checks_required_sealant_targets_and_keeps_all_drawing_evidence() -> None:
@@ -855,7 +930,7 @@ def test_gen02_checks_required_sealant_targets_and_keeps_all_drawing_evidence() 
     assert any("状态=缺失" in item["text"] for item in outcome.evidence)
 
 
-def test_gen03_compares_weld_candidates_with_symbol_bindings() -> None:
+def test_gen03_accepts_single_endpoint_weld_symbol_binding() -> None:
     ctx = ProjectContext(project_id="gen03-test")
     code = "000A22G1B"
     ctx._pair_relations[code] = [
@@ -871,7 +946,6 @@ def test_gen03_compares_weld_candidates_with_symbol_bindings() -> None:
             "kind": "weld", "text": "<WELD-FILL> 4", "attached": True, "leaders": 1,
             "attachments": [
                 {"component_name": "module/B070101_宽边底横梁-1", "drawing_component_name": ""},
-                {"component_name": "module/B080101_底横梁-1", "drawing_component_name": ""},
             ],
             "view": "局部视图 H", "sheet": "图纸1", "page": 1, "rect": None,
         }
@@ -882,6 +956,7 @@ def test_gen03_compares_weld_candidates_with_symbol_bindings() -> None:
     outcome = run_rule(ctx, rule)
     assert outcome.verdict == "pass", outcome.conclusion
     assert any("状态=已标注" in item["text"] for item in outcome.evidence)
+    assert "任一端绑定" in outcome.conclusion
 
     ctx._drawing_facts[code] = []
     outcome = run_rule(ctx, rule)

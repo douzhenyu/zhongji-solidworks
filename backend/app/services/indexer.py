@@ -26,8 +26,6 @@ logger = get_logger(__name__)
 # Drawing code = 3 digits + 6 alphanumeric (9 chars), e.g. 000A22G1B.
 CODE_RE = re.compile(r"^(\d{3}[0-9A-Z]{6})_")
 _BATCH = 500
-
-
 def _json_safe(value):  # noqa: ANN001
     """Recursively convert Decimal (ijson default) to float for JSON columns."""
     if isinstance(value, Decimal):
@@ -92,7 +90,7 @@ def register_files(
         if item.kind in ("api_json", "pdf", "spatial") and not code:
             raise ApiError(
                 4002,
-                f"图号无法从文件名识别，无法建立 sha256 锚定: {Path(path).name}",
+                f"图号或视图角色无法识别: {Path(path).name}",
                 http_status=400,
             )
         row = ProjectFile(

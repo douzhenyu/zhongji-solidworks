@@ -136,6 +136,33 @@ paths:
                         $ref: '#/components/schemas/ProjectDetail'
         '404':
           $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [projects]
+      summary: 删除审图任务及其审核记录（不删除源文件）
+      operationId: deleteProject
+      parameters:
+        - $ref: '#/components/parameters/ProjectId'
+      responses:
+        '200':
+          description: 删除成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          project_id:
+                            type: string
+                          deleted:
+                            type: boolean
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/StateConflict'
 
   /api/v1/projects/{id}/start:
     post:
@@ -235,7 +262,7 @@ paths:
     post:
       tags: [rules]
       summary: 单项重跑（幂等键 project_id + rule_key）
-      description: error/warning 项可重跑；该项进入 running 后通过 SSE 推送终态。attempts 累加，上限后拒绝（4090）。
+      description: fail/error/warning 项可重跑；该项进入 running 后通过 SSE 推送终态。attempts 累加，上限后拒绝（4090）。
       operationId: rerunRule
       parameters:
         - $ref: '#/components/parameters/ProjectId'
@@ -343,7 +370,7 @@ paths:
   /api/v1/projects/{id}/report:
     get:
       tags: [report]
-      summary: 导出聚合报告（JSON/Markdown）
+      summary: 导出聚合报告或完整批注 PDF
       operationId: getProjectReport
       parameters:
         - $ref: '#/components/parameters/ProjectId'
@@ -353,7 +380,7 @@ paths:
           schema:
             type: string
             default: md
-            enum: [md, json]
+            enum: [md, json, pdf]
       responses:
         '200':
           description: 报告内容
@@ -366,6 +393,10 @@ paths:
                     properties:
                       data:
                         $ref: '#/components/schemas/ReportData'
+            application/pdf:
+              schema:
+                type: string
+                format: binary
             text/markdown:
               schema:
                 type: string
@@ -800,7 +831,10 @@ components:
           nullable: true
         attempts:
           type: integer
-          description: 重试次数（0 起，上限 2）
+          description: 人工重跑次数（0 起，上限 2）
+        vlm_attempts:
+          type: integer
+          description: 本次审核实际发起的模型调用次数
         error:
           type: string
           nullable: true

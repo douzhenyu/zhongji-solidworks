@@ -30,6 +30,16 @@ export default function DashboardPage() {
     void load();
   }, [load]);
 
+  const deleteProject = async (project: ProjectView) => {
+    if (!window.confirm(`确定删除任务“${project.name}”吗？\n原始图纸文件不会被删除。`)) return;
+    try {
+      await api.deleteProject(project.id);
+      setProjects((current) => current?.filter((item) => item.id !== project.id) ?? []);
+    } catch (e) {
+      window.alert(`删除失败：${e instanceof Error ? e.message : '未知错误'}`);
+    }
+  };
+
   const running = projects?.filter((p) => p.status === 'running' || p.status === 'aggregating').length ?? 0;
   const completed = projects?.filter((p) => p.status === 'completed').length ?? 0;
 
@@ -66,7 +76,9 @@ export default function DashboardPage() {
           <EmptyState onCreate={() => setDrawerOpen(true)} />
         )}
 
-        {projects !== null && projects.length > 0 && <TaskTable projects={projects} />}
+        {projects !== null && projects.length > 0 && (
+          <TaskTable projects={projects} onDelete={(project) => void deleteProject(project)} />
+        )}
       </main>
 
       <CreateTaskDrawer

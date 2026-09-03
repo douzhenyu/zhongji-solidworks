@@ -154,6 +154,7 @@ function makeResult(rule: RuleDef, verdict: Verdict): RuleResultView {
     cost_cny: isVlm ? Number((0.021 + (stableHash(rule.rule_key) % 30) / 1000).toFixed(3)) : null,
     latency_ms: isVlm ? 4200 + (stableHash(rule.rule_key) % 3800) : 180 + (stableHash(rule.rule_key) % 1400),
     attempts: verdict === 'error' ? 2 : 0,
+    vlm_attempts: isVlm ? 1 : 0,
     error: verdict === 'error' ? 'VLM 返回结构化解析失败（2 次重试后放弃）' : null,
     started_at: verdict === 'pending' ? null : '2026-08-28T09:30:00Z',
     finished_at: verdict === 'pending' ? null : '2026-08-28T09:31:00Z',
@@ -326,6 +327,20 @@ export const mockApi = {
     };
     store.set(id, { project, results: initResults() });
     return Promise.resolve(project);
+  },
+
+  deleteProject(id: string) {
+    seed();
+    const mp = store.get(id);
+    if (!mp) return Promise.reject(new Error('project not found'));
+    if (mp.project.status === 'running' || mp.project.status === 'aggregating') {
+      return Promise.reject(new Error('任务正在执行，不能删除'));
+    }
+    const ticker = tickers.get(id);
+    if (ticker) clearInterval(ticker);
+    tickers.delete(id);
+    store.delete(id);
+    return Promise.resolve();
   },
 
   startProject(id: string) {

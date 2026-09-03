@@ -63,6 +63,31 @@ class ManualDoc:
             out["stack_high"] = 8.0
         return out
 
+    def extract_testing_values(self) -> dict[str, float]:
+        stacking = re.search(
+            r"\bStacking\b.{0,160}?Testing\s+load\s*:\s*([\d,]+)\s*kg\s*/\s*post",
+            self.full_text,
+            re.IGNORECASE | re.DOTALL,
+        )
+        transverse = re.search(
+            r"Rigidity\s*\(\s*Transverse\s*\).{0,120}?Test\s+Force\s*:\s*"
+            r"([\d,]+)\s*kg\s*\(\s*([\d,.]+)\s*kn\s*\)",
+            self.full_text,
+            re.IGNORECASE | re.DOTALL,
+        )
+        if not stacking or not transverse:
+            return {}
+        stacking_kg = float(stacking.group(1).replace(",", ""))
+        transverse_kg = float(transverse.group(1).replace(",", ""))
+        transverse_kn = float(transverse.group(2).replace(",", ""))
+        return {
+            "stacking_test_kg_per_post": stacking_kg,
+            "allowable_stacking_load_1_8g_kg": stacking_kg * 4 / 1.8,
+            "transverse_racking_test_force_kg": transverse_kg,
+            "transverse_racking_test_force_kn": transverse_kn,
+            "transverse_racking_test_force_n": transverse_kn * 1000,
+        }
+
     def extract_dimensions(self) -> dict[str, str]:
         # Line-based extraction: a fixed +/-8 char window around the match can
         # bleed the previous dimension's tolerance "(0, -6)" into the value
@@ -141,6 +166,12 @@ def extract_manual(path: str) -> ManualDoc:
         for section in doc.sections:
             for para in section.footer.paragraphs:
                 footer_text += para.text + "\n"
+            for table in section.footer.tables:
+                for row in table.rows:
+                    for cell in row.cells:
+                        text = " ".join(cell.text.split())
+                        if text:
+                            footer_text += text + "\n"
     except Exception:  # noqa: BLE001 - footers are best-effort
         footer_text = ""
     full_text = "\n".join(paragraphs + table_cells + [footer_text])

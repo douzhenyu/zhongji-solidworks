@@ -73,7 +73,7 @@ let seq = 0;
  * rect 语义：PDF 用户空间坐标（原点左下），经 page.getViewport 换算为 CSS 像素。
  */
 export function PdfViewer({ files, defaultFileId, target, onTargetConsumed, onBadgeClick }: Props) {
-  const pdfFiles = useMemo(() => files.filter((f) => f.kind === 'pdf' || f.kind === 'trademark'), [files]);
+  const pdfFiles = useMemo(() => files.filter((f) => f.kind === 'pdf' || f.kind === 'trademark' || f.kind === 'docx'), [files]);
   const [fileId, setFileId] = useState(defaultFileId || pdfFiles[0]?.id || '');
   const [doc, setDoc] = useState<PdfDoc | null>(null);
   const [pageNum, setPageNum] = useState(1);
@@ -108,7 +108,7 @@ export function PdfViewer({ files, defaultFileId, target, onTargetConsumed, onBa
         const pdfjs = await import('pdfjs-dist');
         pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
         const res = await fetch(api.fileUrl(fileId));
-        if (!res.ok) throw new Error(`图纸加载失败（HTTP ${res.status}）`);
+        if (!res.ok) throw new Error(`文档加载失败（HTTP ${res.status}）`);
         const buf = await res.arrayBuffer();
         // pdfjs-dist 实际返回 PDFDocumentProxy；结构性接口经双重断言承接（鸭子类型）
         loaded = (await pdfjs.getDocument({ data: buf }).promise) as unknown as PdfDoc;
@@ -116,7 +116,7 @@ export function PdfViewer({ files, defaultFileId, target, onTargetConsumed, onBa
         setDoc(loaded);
         setNumPages(loaded.numPages);
       } catch (e) {
-        if (!cancelled) setError(e instanceof Error ? e.message : '图纸加载失败');
+        if (!cancelled) setError(e instanceof Error ? e.message : '文档加载失败');
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -219,6 +219,15 @@ export function PdfViewer({ files, defaultFileId, target, onTargetConsumed, onBa
       ...prev.filter((p) => !(p.evidenceIndex === h.evidenceIndex && p.phase === 'anchor')),
       hl,
     ]);
+    const wrap = wrapRef.current;
+    const page = canvasRef.current?.parentElement;
+    if (wrap && page) {
+      wrap.scrollTo({
+        top: Math.max(0, page.offsetTop + hl.top - wrap.clientHeight / 3),
+        left: Math.max(0, page.offsetLeft + hl.left - wrap.clientWidth / 3),
+        behavior: 'smooth',
+      });
+    }
     timeoutsRef.current.push(
       setTimeout(() => setPhase(id, 'active'), 30),
       setTimeout(() => setPhase(id, 'fade'), 2500),
@@ -251,67 +260,67 @@ export function PdfViewer({ files, defaultFileId, target, onTargetConsumed, onBa
 
   return (
     <div className="flex h-full min-w-0 flex-col bg-bg">
-      {/* 工具栏 */}
-      <div className="flex items-center gap-1 border-b border-line bg-surface px-2 py-1.5">
-        <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
-          {pdfFiles.map((f) => (
-            <button
-              key={f.id}
-              onClick={() => setFileId(f.id)}
-              className={cn(
-                'flex shrink-0 items-center gap-1.5 rounded-sm px-2 py-1 text-sm transition-colors duration-fast',
-                f.id === fileId ? 'bg-surface-warm text-fg' : 'text-muted hover:bg-surface-warm hover:text-fg-2',
-              )}
-            >
-              <FileText className="h-3.5 w-3.5" aria-hidden />
-              <span className="max-w-[140px] truncate">{f.path.split('/').pop()}</span>
-            </button>
-          ))}
-        </div>
-        <div className="flex shrink-0 items-center gap-0.5">
-          <IconBtn label="上一页" disabled={pageNum <= 1} onClick={() => setPageNum((p) => Math.max(1, p - 1))}>
-            <ChevronLeft className="h-4 w-4" aria-hidden />
-          </IconBtn>
-          <span className="flex items-center gap-1 px-1 font-mono text-sm text-fg-2">
-            <input
-              className="h-6 w-10 rounded-sm border border-line bg-surface text-center text-sm focus-visible:shadow-focus"
-              value={pageNum}
-              onChange={(e) => {
-                const v = Number(e.target.value);
-                if (v >= 1 && v <= numPages) setPageNum(v);
-              }}
-              aria-label="页码"
-            />
-            <span className="text-meta">/ {numPages}</span>
-          </span>
-          <IconBtn label="下一页" disabled={pageNum >= numPages} onClick={() => setPageNum((p) => Math.min(numPages, p + 1))}>
-            <ChevronRight className="h-4 w-4" aria-hidden />
-          </IconBtn>
-          <div className="mx-1 h-5 w-px bg-line" aria-hidden />
-          <IconBtn label="缩小" onClick={() => zoom(-0.1)}>
-            <ZoomOut className="h-4 w-4" aria-hidden />
-          </IconBtn>
-          <span className="w-12 text-center font-mono text-sm text-fg-2">{Math.round(scale * 100)}%</span>
-          <IconBtn label="放大" onClick={() => zoom(0.1)}>
-            <ZoomIn className="h-4 w-4" aria-hidden />
-          </IconBtn>
-          <IconBtn label="适应宽度" onClick={fitWidth}>
-            <Maximize2 className="h-4 w-4" aria-hidden />
-          </IconBtn>
-        </div>
+      {/* 文件切换 */}
+      <div className="flex min-w-0 items-center gap-1 overflow-x-auto border-b border-line bg-surface px-3 py-2">
+        {pdfFiles.map((f) => (
+          <button
+            key={f.id}
+            onClick={() => setFileId(f.id)}
+            className={cn(
+              'flex shrink-0 items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-sm transition-colors duration-fast',
+              f.id === fileId ? 'border-accent bg-accent-bg-soft text-accent' : 'border-transparent text-muted hover:bg-surface-warm hover:text-fg-2',
+            )}
+          >
+            <FileText className="h-3.5 w-3.5" aria-hidden />
+            <span className="max-w-[150px] truncate">{f.kind === 'docx' ? '说明书' : f.path.split('/').pop()}</span>
+          </button>
+        ))}
+      </div>
+
+      {/* 页面工具栏 */}
+      <div className="flex h-14 shrink-0 items-center gap-2 border-b border-line bg-surface px-5">
+        <IconBtn label="上一页" disabled={pageNum <= 1} onClick={() => setPageNum((p) => Math.max(1, p - 1))}>
+          <ChevronLeft className="h-5 w-5" aria-hidden />
+        </IconBtn>
+        <span className="flex h-9 min-w-[76px] items-center justify-center gap-1 whitespace-nowrap rounded-md border border-line bg-surface px-2 font-mono text-sm text-fg-2 shadow-ring">
+          <input
+            className="h-7 w-9 bg-transparent text-center text-sm"
+            value={pageNum}
+            onChange={(e) => {
+              const v = Number(e.target.value);
+              if (v >= 1 && v <= numPages) setPageNum(v);
+            }}
+            aria-label="页码"
+          />
+          <span className="text-meta">/ {numPages}</span>
+        </span>
+        <IconBtn label="下一页" disabled={pageNum >= numPages} onClick={() => setPageNum((p) => Math.min(numPages, p + 1))}>
+          <ChevronRight className="h-5 w-5" aria-hidden />
+        </IconBtn>
+        <div className="mx-2 h-8 w-px bg-line" aria-hidden />
+        <IconBtn label="缩小" onClick={() => zoom(-0.1)}>
+          <ZoomOut className="h-4 w-4" aria-hidden />
+        </IconBtn>
+        <span className="w-12 text-center font-mono text-sm text-fg-2">{Math.round(scale * 100)}%</span>
+        <IconBtn label="放大" onClick={() => zoom(0.1)}>
+          <ZoomIn className="h-4 w-4" aria-hidden />
+        </IconBtn>
+        <IconBtn label="适应宽度" onClick={fitWidth}>
+          <Maximize2 className="h-4 w-4" aria-hidden />
+        </IconBtn>
       </div>
 
       {/* 画布区 */}
-      <div ref={wrapRef} className="relative flex-1 overflow-auto p-6">
+      <div ref={wrapRef} className="relative flex-1 overflow-auto bg-surface-warm p-6">
         {loading && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-muted">
             <Loader2 className="h-6 w-6 icon-spin" aria-hidden />
-            <span className="text-sm">正在加载图纸…</span>
+            <span className="text-sm">正在加载文档…</span>
           </div>
         )}
         {error && <div className="absolute inset-0 flex items-center justify-center text-sm text-danger">{error}</div>}
         {pdfFiles.length === 0 && (
-          <div className="absolute inset-0 flex items-center justify-center text-sm text-muted">该项目暂无 PDF 文件</div>
+          <div className="absolute inset-0 flex items-center justify-center text-sm text-muted">该项目暂无可预览文档</div>
         )}
         <div
           className={cn('relative mx-auto w-fit shadow-ring', !loading && !error ? 'visible' : 'invisible')}
@@ -360,7 +369,7 @@ function IconBtn({
       disabled={disabled}
       aria-label={label}
       title={label}
-      className="flex h-7 w-7 items-center justify-center rounded-sm text-fg-2 transition-colors duration-fast hover:bg-surface-warm disabled:opacity-40"
+      className="flex h-9 w-9 items-center justify-center rounded-sm text-fg-2 transition-colors duration-fast hover:bg-surface-warm disabled:opacity-40"
     >
       {children}
     </button>

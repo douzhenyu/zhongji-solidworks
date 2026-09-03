@@ -13,7 +13,6 @@ from app.services.handlers.common import (
     RuleOutcome,
     _find_comps,
     _thickness_set,
-    _translation,
 )
 
 # 总图域 (5)
@@ -285,25 +284,106 @@ def h_tot_03(ctx, rule) -> RuleOutcome:  # noqa: ANN001
 
 
 def h_tot_04(ctx, rule) -> RuleOutcome:  # noqa: ANN001
-    tech_req = ctx.inputs.get("tech_req") or ""
-    req_thickness = [float(m) for m in _MM_RE.findall(tech_req)]
     g_comps = _find_comps(ctx, "000A22G1G", "板", "梁")
     thickness_set = _thickness_set(g_comps)
     evidence: list[dict] = []
-    if req_thickness:
-        evidence.append({"type": "input", "text": f"客户要求板厚 {req_thickness}mm"})
-    if thickness_set:
-        evidence.append({"type": "json", "text": f"spatial G 钣金厚度集合 {sorted(thickness_set)}"})
-    g_file = ctx.json_file_ids.get("000A22G1G", "")
-    prop_thickness = (ctx.json_props.get("000A22G1G", {}) or {}).get("厚度", "")
-    if prop_thickness:
-        evidence.append({"type": "json", "file_id": g_file, "text": f"厚度={prop_thickness}"})
-    if not req_thickness:
-        return RuleOutcome("warning", "客户技术要求未提供板厚数值", evidence)
-    missing = [t for t in req_thickness if not any(abs(t - s) < 0.01 for s in thickness_set)]
-    if not missing:
-        return RuleOutcome("pass", f"客户要求板厚 {req_thickness}mm 已体现在总图", evidence)
-    return RuleOutcome("fail", f"客户要求板厚 {missing}mm 未在总图钣金厚度集合中体现", evidence)
+    requirements = ctx.fact_bundle.for_rule("TOT-04") if ctx.fact_bundle else []
+    if not requirements:
+        customer_text = "；".join(
+            str(ctx.inputs.get(key) or "") for key in ("tech_req", "new_material")
+        )
+        requirements = [
+            {
+                "source_text": match.group(0),
+                "expected_value": float(match.group(1)),
+                "object": "",
+                "id": f"fallback:{index}",
+            }
+            for index, match in enumerate(
+                re.finditer(
+                    r"(?:板厚|厚度|厚)\D{0,12}(\d+(?:\.\d+)?)\s*mm",
+                    customer_text,
+                    re.IGNORECASE,
+                ),
+                1,
+            )
+        ]
+    if not requirements:
+        return RuleOutcome("warning", "客户要求中未提取到钣金厚度检查点", [])
+
+    verdicts: list[str] = []
+    for requirement in requirements:
+        if isinstance(requirement, dict):
+            requirement_id = requirement.get("id")
+            source_text = requirement.get("source_text")
+            expected_raw = requirement.get("expected_value")
+            object_name = requirement.get("object")
+        else:
+            requirement_id = requirement.id
+            source_text = requirement.source_text
+            expected_raw = requirement.expected_value
+            object_name = requirement.object
+        try:
+            expected = float(expected_raw)
+        except (TypeError, ValueError):
+            verdicts.append("warning")
+            evidence.append({
+                "type": "input",
+                "checkpoint": source_text,
+                "checkpoint_verdict": "warning",
+                "text": f"客户原文={source_text}；未提取到明确厚度数值",
+            })
+            continue
+
+        resolution = ctx.fact_bundle.resolution_for(requirement_id) if ctx.fact_bundle else None
+        if object_name and (not resolution or resolution.status != "resolved"):
+            verdict = "warning"
+            candidates = resolution.candidate_labels if resolution else []
+            actual: list[float] = []
+            actual_text = f"对象“{object_name}”无法唯一映射；候选={candidates or '无'}"
+        elif resolution:
+            actual = [
+                float(item.value)
+                for item in ctx.fact_bundle.observations_for(requirement_id, "thickness")
+            ]
+            verdict = (
+                "warning"
+                if not actual
+                else "pass"
+                if any(abs(expected - value) < 0.01 for value in actual)
+                else "fail"
+            )
+            actual_text = f"映射={resolution.label}；spatial 厚度={actual or '未提取'}mm"
+        else:
+            actual = sorted(thickness_set)
+            verdict = (
+                "warning"
+                if not actual
+                else "pass"
+                if any(abs(expected - value) < 0.01 for value in actual)
+                else "fail"
+            )
+            actual_text = f"未指定对象；总图钣金厚度集合={actual or '未提取'}mm"
+        verdicts.append(verdict)
+        evidence.extend([
+            {
+                "type": "input",
+                "checkpoint": source_text,
+                "checkpoint_verdict": verdict,
+                "text": f"客户原文={source_text}；期望厚度={expected:g}mm",
+            },
+            {
+                "type": "json",
+                "side": "drawing",
+                "file_id": ctx.json_file_ids.get("000A22G1G", ""),
+                "checkpoint": source_text,
+                "checkpoint_verdict": verdict,
+                "text": actual_text,
+            },
+        ])
+    verdict = "fail" if "fail" in verdicts else "warning" if "warning" in verdicts else "pass"
+    passed = sum(item == "pass" for item in verdicts)
+    return RuleOutcome(verdict, f"客户钣金厚度要求已核验 {passed}/{len(verdicts)} 项", evidence)
 
 
 def h_tot_05(ctx, rule) -> RuleOutcome:  # noqa: ANN001
@@ -1926,7 +2006,11 @@ def _color_tokens(text: str) -> set[str]:
 def h_door_03(ctx, rule) -> RuleOutcome:  # noqa: ANN001
     code = "000A22G1E"
     facts = _sealing_facts(ctx, code)
-    input_text = str(ctx.inputs.get("tech_req", "") or "")
+    input_text = (
+        ctx.fact_bundle.customer_text
+        if ctx.fact_bundle
+        else "；".join(str(ctx.inputs.get(key) or "") for key in ("tech_req", "new_material"))
+    )
     input_is_exterior = bool(re.search(r"外(?:面|部)?漆|外部颜色|exterior", input_text, re.IGNORECASE))
     input_color = _color_tokens(input_text) if input_is_exterior else set()
 
@@ -2783,6 +2867,12 @@ def h_gen_01(ctx, rule) -> RuleOutcome:  # noqa: ANN001
             )
             if thickness_fact is None:
                 failures.append(f"{code} 序号{item} {part_code}（BOM {bom_thickness:g}mm）")
+                balloon_evidence = _fact_evidence(ctx, code, balloon)
+                balloon_evidence["text"] = (
+                    f"{balloon.get('view') or balloon.get('sheet')}: 图中序号 {item}；"
+                    f"绑定={_attachment_text(balloon)}"
+                )[:400]
+                evidence.append(balloon_evidence)
                 continue
             evidence.append(_fact_evidence(ctx, code, thickness_fact))
 
@@ -2881,7 +2971,6 @@ def h_gen_03(ctx, rule) -> RuleOutcome:  # noqa: ANN001
     evidence: list[dict] = []
     missing: list[str] = []
     invalid: list[str] = []
-    pending: list[str] = []
     unavailable: list[str] = []
     expected = confirmed = observed = 0
 
@@ -2911,20 +3000,18 @@ def h_gen_03(ctx, rule) -> RuleOutcome:  # noqa: ANN001
         for pair, group in groups.items():
             expected += 1
             pair_set = set(pair)
-            exact = next((fact for fact in valid if pair_set <= _attachment_codes(fact)), None)
-            related = exact or next((fact for fact in valid if pair_set & _attachment_codes(fact)), None)
+            bound = next((fact for fact in valid if pair_set & _attachment_codes(fact)), None)
             label = f"{pair[0]} ↔ {pair[1]}（{group['count']} 处相邻连接）"
-            basis = "项目判定原则 + spatial requiredProcesses=WELD；符号表达参考 AWS A2.4 / ISO 2553"
-            if exact:
+            basis = (
+                "项目制图规则：焊接符号只需绑定应焊连接任一端零件；"
+                "spatial requiredProcesses=WELD；符号表达参考 AWS A2.4 / ISO 2553"
+            )
+            if bound:
                 confirmed += 1
-                matched.add(id(exact))
-                drawing = _fact_evidence(ctx, code, exact)["text"]
-                evidence.append(_weld_evidence(ctx, code, label, "已标注", basis, drawing, exact))
-            elif related:
-                pending.append(f"{code} {pair[0]}↔{pair[1]}")
-                matched.add(id(related))
-                drawing = f"{_fact_evidence(ctx, code, related)['text']}；仅绑定连接单侧，无法唯一对应两端"
-                evidence.append(_weld_evidence(ctx, code, label, "待确认", basis, drawing, related))
+                matched.add(id(bound))
+                bound_codes = sorted(pair_set & _attachment_codes(bound))
+                drawing = f"{_fact_evidence(ctx, code, bound)['text']}；已绑定连接端={','.join(bound_codes)}"
+                evidence.append(_weld_evidence(ctx, code, label, "已标注", basis, drawing, bound))
             else:
                 missing.append(f"{code} {pair[0]}↔{pair[1]}")
                 evidence.append(_weld_evidence(ctx, code, label, "缺失", basis, "图中未找到绑定到该连接任一端的焊接符号"))
@@ -2947,20 +3034,20 @@ def h_gen_03(ctx, rule) -> RuleOutcome:  # noqa: ANN001
         return RuleOutcome(
             "fail",
             f"发现 {len(missing)} 个应焊连接未标注、{len(invalid)} 条焊接符号绑定无效；"
-            f"已确认 {confirmed}/{expected} 个连接，另有 {len(pending)} 个单侧绑定待确认、"
-            f"{len(unavailable)} 张图缺少候选全集，展示 {observed} 条图面标注：{detail}{suffix}",
+            f"已确认 {confirmed}/{expected} 个连接，{len(unavailable)} 张图缺少候选全集，"
+            f"展示 {observed} 条图面标注：{detail}{suffix}",
             evidence,
         )
-    if pending or unavailable:
+    if unavailable:
         return RuleOutcome(
             "warning",
-            f"已确认 {confirmed}/{expected} 个应焊连接，{len(pending)} 个连接仅有单侧绑定；"
-            f"{len(unavailable)} 张图缺少应焊候选全集，另展示 {observed} 条图面标注",
+            f"已确认 {confirmed}/{expected} 个应焊连接；{len(unavailable)} 张图缺少应焊候选全集，"
+            f"另展示 {observed} 条图面标注",
             evidence,
         )
     if not evidence:
         return RuleOutcome("warning", "未找到可审核的非商标图焊接连接或图面标注", evidence)
-    return RuleOutcome("pass", f"{len(codes)} 张非商标图的 {expected} 个应焊连接均有双侧绑定焊接符号", evidence)
+    return RuleOutcome("pass", f"{len(codes)} 张非商标图的 {expected} 个应焊连接均有任一端绑定焊接符号", evidence)
 
 
 # ---------------------------------------------------------------------------

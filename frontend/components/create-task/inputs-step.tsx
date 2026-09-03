@@ -46,7 +46,7 @@ export function InputsStep({ value, onChange }: { value: CustomerDraft; onChange
         )}
       </Field>
 
-      <Field label="新材料 / 新技术 / 工艺改进" hint="选填。影响引用标准最新性与打胶/焊接注释类">
+      <Field label="新材料 / 新技术 / 工艺改进" hint="选填。与技术要求一起进入事实提取；无法唯一映射时显示待确认">
         <Textarea
           value={value.new_material ?? ''}
           onChange={(e) => onChange({ ...value, new_material: e.target.value })}

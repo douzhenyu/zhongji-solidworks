@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "ruleSetId": "20GP_ROOF_PANEL_PROCESS_2026_08",
+  "scope": {
+    "drawingNumber": "000A22G1R",
+    "drawingVersion": "21A-00",
+    "containerType": "20GP",
+    "description": "Five-panel roof joint candidate coverage"
+  },
+  "processAnalysis": {
+    "strategy": "rules-bounded-candidates",
+    "maxCandidatePairs": 20,
+    "requiresMetalPair": true,
+    "mechanicalFastenerExclusionPathContains": [],
+    "candidateGroups": [
+      {
+        "id": "ROOF-WELD-PANEL-JOINTS",
+        "process": "WELD",
+        "componentAPathContains": ["R010501_顶板"],
+        "componentBPathContains": ["R010501_顶板"],
+        "maxPairs": 10
+      }
+    ]
+  }
+}

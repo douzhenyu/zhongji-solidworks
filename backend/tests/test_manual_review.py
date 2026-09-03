@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from app.services.doc_parser import ManualDoc, extract_manual
-from app.services.handlers.manual import h_man_03, h_man_04, h_man_06, h_man_08
+from app.services.handlers.manual import h_man_03, h_man_04, h_man_05, h_man_06, h_man_08
 from app.services.rule_engine import ProjectContext, rule_by_key
 from app.services.standards_registry import OfficialStandardsRegistry
 
@@ -50,6 +50,17 @@ def test_man04_returns_one_official_comparison_per_standard() -> None:
     assert any(item.get("source_url", "").startswith("https://") for item in outcome.evidence)
 
 
+def test_man05_uses_real_footer_contact_not_a_standard_number(real_docx_path) -> None:  # noqa: ANN001
+    ctx = ProjectContext(project_id="manual")
+    ctx.manual = extract_manual(str(real_docx_path))
+
+    outcome = h_man_05(ctx, rule_by_key("MAN-05"))
+
+    assert "jinping.hu@cimc.com" in outcome.evidence[0]["text"]
+    assert "+86 769 21667128" in outcome.evidence[0]["text"]
+    assert "JIS" not in outcome.evidence[0]["text"]
+
+
 def test_man03_uses_ai_change_checks_instead_of_keyword_ratio() -> None:
     ctx = ProjectContext(project_id="manual")
     ctx.manual = ManualDoc(full_text="正文")
@@ -74,6 +85,44 @@ def test_man03_uses_ai_change_checks_instead_of_keyword_ratio() -> None:
     assert outcome.verdict == "fail"
     assert "1/2" in outcome.conclusion
     assert {item["checkpoint_verdict"] for item in outcome.evidence} == {"pass", "fail"}
+
+
+def test_man03_reports_explicit_manual_values_instead_of_missing(real_docx_path) -> None:  # noqa: ANN001
+    requirements = [
+        "1.Fork Pocket Top plate thickness is 4.0 mm",
+        "2.Side Walls Inner panel thickness is 2.0 mm",
+        "3.Ventilators Quantity is 2 per each side panel",
+        "4.The paint suppliers add Gaojing",
+        "5.Stacking Testing load is 86,400kg/post",
+        "6.Self-adhesive film decal guarantee period is 9 years",
+    ]
+    ctx = ProjectContext(project_id="manual")
+    ctx.manual = extract_manual(str(real_docx_path))
+    ctx.inputs = {"tech_req": "；".join(requirements)}
+    ctx.manual_facts = {
+        "change_checks": [
+            {
+                "requirement": item,
+                "status": "missing" if index < 3 else "uncertain",
+                "evidence": "",
+            }
+            for index, item in enumerate(requirements)
+        ]
+    }
+
+    outcome = h_man_03(ctx, rule_by_key("MAN-03"))
+
+    assert outcome.verdict == "fail"
+    assert all(item["type"] == "doc" for item in outcome.evidence)
+    assert all("未在说明书找到证据" not in item["text"] for item in outcome.evidence)
+    assert [item["text"] for item in outcome.evidence] == [
+        "Top plate : 3.0 mm Thk.",
+        "Inner panel : 1.6 mm Thk., Qty. : 3 Pcs/Each side",
+        "Quantity: 1 / each side panel",
+        "7.2.4 The paint suppliers are Dowill, KCC, Mega, Chugoku, Kansai, KMK, Haoli or Gaojing.",
+        "Stacking Testing load: 97,200kg/post",
+        "The self-adhesive film decal shall be guaranteed seven (7) years.",
+    ]
 
 
 def test_man03_without_ai_never_passes_on_keyword_overlap() -> None:

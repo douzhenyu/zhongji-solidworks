@@ -75,6 +75,7 @@ export interface RuleResultView {
   cost_cny: number | null;
   latency_ms: number | null;
   attempts: number;
+  vlm_attempts: number;
   error: string | null;
   started_at: string | null;
   finished_at: string | null;
@@ -177,6 +178,7 @@ function normalizeRule(r: components['schemas']['RuleResult'] | undefined): Rule
     cost_cny: r?.cost_cny ?? null,
     latency_ms: r?.latency_ms ?? null,
     attempts: n(r?.attempts, 0),
+    vlm_attempts: n(r?.vlm_attempts, 0),
     error: r?.error ?? null,
     started_at: r?.started_at ?? null,
     finished_at: r?.finished_at ?? null,
@@ -215,6 +217,11 @@ export const api = {
       body: JSON.stringify(body),
     });
     return normalizeProject(data);
+  },
+
+  async deleteProject(id: string): Promise<void> {
+    if (USE_MOCK) return mockApi.deleteProject(id);
+    await request(`/projects/${id}`, { method: 'DELETE' });
   },
 
   async startProject(id: string): Promise<{ task_status: TaskStatus; started_at?: string }> {
@@ -257,15 +264,15 @@ export const api = {
   },
 };
 
-/** 导出 Markdown 报告（浏览器下载） */
+/** 导出保留全部原始页面的批注 PDF（浏览器下载） */
 export async function downloadReport(id: string): Promise<void> {
-  const res = await fetch(`${BASE}/projects/${id}/report?format=md`, { cache: 'no-store' });
+  const res = await fetch(`${BASE}/projects/${id}/report?format=pdf`, { cache: 'no-store' });
   if (!res.ok) throw new ApiError(res.status, '报告导出失败');
   const blob = await res.blob();
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `审图报告-${id}.md`;
+  a.download = `审图批注-${id}.pdf`;
   a.click();
   URL.revokeObjectURL(url);
 }

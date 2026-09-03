@@ -53,6 +53,46 @@ def test_rulesets_contract() -> None:
         assert required <= set(data["items"][0].keys())
 
 
+def test_delete_project_cascades_records_and_keeps_running_project() -> None:
+    from app.core.db import SessionLocal
+    from app.models import Project, RuleResult
+    from app.services import task_service
+
+    with TestClient(app) as client:
+        session = SessionLocal()
+        try:
+            session.add(Project(id="p_delete", name="delete", customer_inputs={}))
+            session.flush()
+            task_service.ensure_rule_rows(session, "p_delete")
+            session.commit()
+        finally:
+            session.close()
+
+        response = client.delete("/api/v1/projects/p_delete")
+        assert response.status_code == 200
+        assert response.json()["data"] == {"project_id": "p_delete", "deleted": True}
+
+        session = SessionLocal()
+        try:
+            assert session.get(Project, "p_delete") is None
+            assert session.query(RuleResult).filter_by(project_id="p_delete").count() == 0
+            session.add(Project(id="p_running_delete", name="running", status="running", customer_inputs={}))
+            session.commit()
+        finally:
+            session.close()
+
+        response = client.delete("/api/v1/projects/p_running_delete")
+        assert response.status_code == 409
+        assert response.json()["code"] == 4090
+        session = SessionLocal()
+        try:
+            session.get(Project, "p_running_delete").status = "created"
+            session.commit()
+        finally:
+            session.close()
+        assert client.delete("/api/v1/projects/p_running_delete").status_code == 200
+
+
 def test_existing_rule_rows_follow_new_engine_routing() -> None:
     from app.core.db import SessionLocal
     from app.models import Project, RuleResult

@@ -76,7 +76,8 @@ export interface paths {
         get: operations["getProject"];
         put?: never;
         post?: never;
-        delete?: never;
+        /** 删除审图任务及其审核记录（不删除源文件） */
+        delete: operations["deleteProject"];
         options?: never;
         head?: never;
         patch?: never;
@@ -150,7 +151,7 @@ export interface paths {
         put?: never;
         /**
          * 单项重跑（幂等键 project_id + rule_key）
-         * @description error/warning 项可重跑；该项进入 running 后通过 SSE 推送终态。attempts 累加，上限后拒绝（4090）。
+         * @description fail/error/warning 项可重跑；该项进入 running 后通过 SSE 推送终态。attempts 累加，上限后拒绝（4090）。
          */
         post: operations["rerunRule"];
         delete?: never;
@@ -429,8 +430,10 @@ export interface components {
             tokens_out?: number | null;
             cost_cny?: number | null;
             latency_ms?: number | null;
-            /** @description 重试次数（0 起，上限 2） */
+            /** @description 人工重跑次数（0 起，上限 2） */
             attempts?: number;
+            /** @description 本次审核实际发起的模型调用次数 */
+            vlm_attempts?: number;
             error?: string | null;
             /** Format: date-time */
             started_at?: string | null;
@@ -631,6 +634,35 @@ export interface operations {
                 };
             };
             404: components["responses"]["NotFound"];
+        };
+    };
+    deleteProject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["ProjectId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 删除成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse"] & {
+                        data?: {
+                            project_id?: string;
+                            deleted?: boolean;
+                        };
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["StateConflict"];
         };
     };
     startProject: {

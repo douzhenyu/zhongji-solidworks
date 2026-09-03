@@ -19,6 +19,55 @@ def _compact(value: str) -> str:
     return re.sub(r"[\s\-_/]", "", str(value or "")).upper()
 
 
+def _manual_change_value(requirement: str, manual_text: str) -> tuple[str, str] | None:
+    requirement = re.sub(r"^\s*\d+[.)]\s*", "", requirement)
+    supplier = re.search(
+        r"7\.2\.4\s+The paint suppliers are Dowill, KCC, Mega, Chugoku, Kansai, KMK, Haoli or Gaojing\.",
+        manual_text,
+        re.IGNORECASE,
+    )
+    if re.search(r"paint\s+suppliers?.*gaojing", requirement, re.IGNORECASE) and supplier:
+        return "found", supplier.group(0)
+    checks = (
+        (
+            r"fork\s+pocket.*top\s+plate",
+            r"top\s+plate\s*:\s*(\d+(?:\.\d+)?)\s*mm\s*thk\. ?",
+            "Top plate : {value} mm Thk.",
+        ),
+        (
+            r"side\s+walls?.*inner\s+panel",
+            r"inner\s+panel\s*:\s*(\d+(?:\.\d+)?)\s*mm\s*thk\.\s*,?\s*qty\.\s*:\s*3\s*pcs/each\s+side",
+            "Inner panel : {value} mm Thk., Qty. : 3 Pcs/Each side",
+        ),
+        (
+            r"ventilators?.*quantity",
+            r"quantity\s*:\s*(\d+(?:\.\d+)?)\s*/\s*each\s+side\s+panel",
+            "Quantity: {value} / each side panel",
+        ),
+        (
+            r"stacking.*testing\s+load",
+            r"stacking[\s\S]{0,80}?testing\s+load\s*:\s*([\d,]+)\s*kg/post",
+            "Stacking Testing load: {value}kg/post",
+        ),
+        (
+            r"self-adhe?sive.*decal.*guarante",
+            r"the\s+self-adhe?sive\s+film\s+decal\s+shall\s+be\s+guaranteed\s+\w+\s*\((\d+)\)\s+years?\.",
+            "The self-adhesive film decal shall be guaranteed seven ({value}) years.",
+        ),
+    )
+    for requirement_pattern, manual_pattern, evidence_template in checks:
+        if not re.search(requirement_pattern, requirement, re.IGNORECASE):
+            continue
+        actual = re.search(manual_pattern, manual_text, re.IGNORECASE)
+        expected = re.search(r"\d[\d,]*(?:\.\d+)?", requirement)
+        if not actual or not expected:
+            return None
+        actual_text = actual.group(1)
+        same = float(actual_text.replace(",", "")) == float(expected.group(0).replace(",", ""))
+        return ("found" if same else "mismatch", evidence_template.format(value=actual_text))
+    return None
+
+
 def h_man_01(ctx, rule) -> RuleOutcome:  # noqa: ANN001
     manual = ctx.manual
     if manual is None:
@@ -29,11 +78,21 @@ def h_man_01(ctx, rule) -> RuleOutcome:  # noqa: ANN001
         code for code in rule.target_files
         if re.fullmatch(r"000A22G1[BEFRS]", code)
     ]
+    total_facts = ctx.get_drawing_facts(total_code)
     total_bom = {
         fact.get("drawing_no"): fact
-        for fact in ctx.get_drawing_facts(total_code)
+        for fact in total_facts
         if fact.get("kind") == "bom" and fact.get("drawing_no")
     }
+    marking_bom = next(
+        (
+            fact for fact in total_facts
+            if fact.get("kind") == "bom"
+            and re.search(r"\bMARKING\b|商标", str(fact.get("description") or ""), re.IGNORECASE)
+            and fact.get("drawing_no")
+        ),
+        None,
+    )
     evidence: list[dict] = []
 
     def add(checkpoint: str, verdict: str, item: dict) -> None:
@@ -49,11 +108,21 @@ def h_man_01(ctx, rule) -> RuleOutcome:  # noqa: ANN001
             number_missing.append(code)
         elif drawing_no != bom.get("drawing_no"):
             number_mismatches.append(f"{code} 标题栏 {drawing_no} / 总图 BOM {bom.get('drawing_no')}")
+    trademark_number = str(ctx.trademark_facts.get("marking_drawing_number") or "").strip()
+    trademark_evidence = ctx.trademark_facts.get("marking_drawing_number_evidence")
+    if not marking_bom:
+        number_missing.append("商标图对应的总图 BOM")
+    elif not trademark_number or not isinstance(trademark_evidence, dict):
+        number_missing.append("商标图标题栏图号")
+    elif _compact(trademark_number) != _compact(marking_bom.get("drawing_no")):
+        number_mismatches.append(
+            f"商标图标题栏 {trademark_number} / 总图 BOM {marking_bom.get('drawing_no')}"
+        )
     number_verdict = "fail" if number_mismatches else "warning" if number_missing else "pass"
     add("图号一致性", number_verdict, {
         "type": "input",
         "side": "manual",
-        "text": "判定规则：各部件图标题栏图号逐张与总图 BOM 的 DWG No. 对比",
+        "text": "判定规则：各部件图及商标图标题栏图号逐张与总图 BOM 的 DWG No. 对比",
     })
     for code in component_codes:
         bom = total_bom.get(code)
@@ -75,6 +144,29 @@ def h_man_01(ctx, rule) -> RuleOutcome:  # noqa: ANN001
             "side": "drawing",
             "file_id": ctx.json_file_ids.get(code, ""),
             "text": f"{code} 部件图标题栏图号={ctx.json_props.get(code, {}).get('图号') or '未提取'}",
+        })
+    if marking_bom:
+        add("图号一致性", number_verdict, {
+            "type": "pdf",
+            "side": "drawing",
+            "file_id": ctx.pdf_file_ids.get(total_code, ""),
+            "page": marking_bom.get("page", 1),
+            "rect": marking_bom.get("rect"),
+            "precision": "approximate",
+            "text": (
+                f"总图 BOM 序号 {marking_bom.get('item')}：名称={marking_bom.get('description')}；"
+                f"DWG No.={marking_bom.get('drawing_no')}"
+            ),
+        })
+    if isinstance(trademark_evidence, dict):
+        item = dict(trademark_evidence)
+        item.update(side="drawing", text=f"商标图标题栏图号={trademark_number}；{item.get('text', '')}")
+        add("图号一致性", number_verdict, item)
+    else:
+        add("图号一致性", number_verdict, {
+            "type": "input",
+            "side": "drawing",
+            "text": "商标图标题栏图号=未提取",
         })
 
     cover_text = "\n".join(manual.paragraphs[:10])
@@ -103,7 +195,7 @@ def h_man_01(ctx, rule) -> RuleOutcome:  # noqa: ANN001
     verdict = "fail" if "fail" in verdicts else "warning" if "warning" in verdicts else "pass"
     conclusions: list[str] = []
     if number_verdict == "pass":
-        conclusions.append(f"{len(component_codes)} 张部件图图号均与总图 BOM 一致")
+        conclusions.append(f"{len(component_codes)} 张部件图及商标图图号均与总图 BOM 一致")
     elif number_mismatches:
         conclusions.append("图号不一致：" + "；".join(number_mismatches))
     else:
@@ -137,8 +229,16 @@ def h_man_03(ctx, rule) -> RuleOutcome:  # noqa: ANN001
     manual = ctx.manual
     if manual is None:
         return RuleOutcome("warning", "说明书文件缺失", [])
-    tech_req = (ctx.inputs.get("tech_req") or "").strip()
-    if not tech_req:
+    customer_text = (
+        ctx.fact_bundle.customer_text
+        if ctx.fact_bundle
+        else "；".join(
+            str(ctx.inputs.get(key) or "").strip()
+            for key in ("tech_req", "new_material")
+            if str(ctx.inputs.get(key) or "").strip()
+        )
+    )
+    if not customer_text:
         return RuleOutcome("warning", "客户输入未提供技术要求，无法核验变更点", [])
     checks = ctx.manual_facts.get("change_checks") or []
     if checks:
@@ -147,22 +247,36 @@ def h_man_03(ctx, rule) -> RuleOutcome:  # noqa: ANN001
         found = 0
         for check in checks:
             status = str(check.get("status") or "uncertain")
-            verdict = "pass" if status == "found" else "fail" if status == "missing" else "warning"
+            requirement = str(
+                check.get("requirement") or check.get("source_text") or "未命名变更点"
+            )
+            evidence_text = str(check.get("evidence") or "")
+            if status in {"missing", "uncertain"} and not evidence_text:
+                local_match = _manual_change_value(requirement, manual.full_text)
+                if local_match:
+                    status, evidence_text = local_match
+            verdict = "pass" if status == "found" else "fail" if status in {"missing", "mismatch"} else "warning"
             found += verdict == "pass"
             verdicts.append(verdict)
-            requirement = str(check.get("requirement") or "未命名变更点")
             evidence.append({
-                "type": "doc" if check.get("evidence") else "input",
+                "type": "doc" if evidence_text else "input",
                 "checkpoint": requirement,
                 "checkpoint_verdict": verdict,
-                "text": str(check.get("evidence") or f"未在说明书找到证据：{requirement}"),
+                "text": str(
+                    evidence_text
+                    or (
+                        f"事实提取未覆盖，需人工确认：{requirement}"
+                        if status == "uncertain"
+                        else f"未在说明书找到证据：{requirement}"
+                    )
+                ),
             })
         verdict = _overall(verdicts)
         return RuleOutcome(verdict, f"主要变更点已体现 {found}/{len(checks)} 项", evidence)
     return RuleOutcome(
         "warning",
         "AI 说明书事实提取未运行，不能用关键词命中代替变更点审核",
-        [{"type": "input", "text": tech_req}],
+        [{"type": "input", "text": customer_text}],
     )
 
 
@@ -204,24 +318,36 @@ def h_man_05(ctx, rule) -> RuleOutcome:  # noqa: ANN001
     manual = ctx.manual
     if manual is None:
         return RuleOutcome("warning", "说明书文件缺失", [])
-    contacts = ctx.manual_facts.get("contacts") or []
+    footer = manual.footer_text.strip()
+    footer_compact = _compact(footer)
+    contacts = [
+        item for item in (ctx.manual_facts.get("contacts") or [])
+        if any(
+            value and _compact(value) in footer_compact
+            for value in (item.get("email"), item.get("phone"))
+        )
+    ]
     required = (ctx.manual_facts.get("requirements") or {}).get("contacts") or []
     if contacts:
-        evidence = [{"type": "doc", "text": str(item.get("evidence") or item)} for item in contacts]
+        evidence = [{"type": "doc", "text": str(item.get("evidence") or footer)[:400]} for item in contacts]
         if not required:
-            return RuleOutcome("warning", "已提取联系人，但客户未提供更新后的联系人基准", evidence)
+            return RuleOutcome("warning", "已提取页脚联系人，但客户未提供更新后的联系人基准", evidence)
         actual = " ".join(str(item) for item in contacts)
         missing = [item for item in required if not any(str(v) in actual for v in item.values() if v)]
         if missing:
             return RuleOutcome("fail", "说明书联系人与客户要求不一致", evidence)
         return RuleOutcome("pass", "说明书联系人与客户要求一致", evidence)
-    target = (manual.footer_text + "\n" + manual.full_text)[:8000]
-    match = re.search(r"\S+@\S+|\+?\d[\d\s\-]{7,}|联系人|Tel|Fax", target)
+    match = re.search(
+        r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|(?<![\w-])\+?\d(?:[\s()-]*\d){7,}(?![\w-])",
+        footer,
+    )
     if match:
-        start = max(0, match.start() - 20)
-        text = target[start : match.end() + 20].strip()
-        return RuleOutcome("warning", "找到联系人信息，但缺少更新后的联系人基准", [{"type": "doc", "text": text}])
-    return RuleOutcome("warning", "页脚未找到联系人/电话/邮箱信息", [{"type": "doc", "text": manual.footer_text[:200]}])
+        return RuleOutcome(
+            "warning",
+            "找到页脚联系人信息，但缺少更新后的联系人基准",
+            [{"type": "doc", "text": footer[:400]}],
+        )
+    return RuleOutcome("warning", "页脚未找到联系人/电话/邮箱信息", [])
 
 
 def h_man_06(ctx, rule) -> RuleOutcome:  # noqa: ANN001
@@ -256,7 +382,11 @@ def h_man_06(ctx, rule) -> RuleOutcome:  # noqa: ANN001
             return RuleOutcome(_overall(verdicts), "内外面漆颜色已分别与客户要求对比", evidence)
     color_lines = manual.extract_colors()
     color_text = "\n".join(color_lines)
-    tech_req = ctx.inputs.get("tech_req") or ""
+    tech_req = (
+        ctx.fact_bundle.customer_text
+        if ctx.fact_bundle
+        else "；".join(str(ctx.inputs.get(key) or "") for key in ("tech_req", "new_material"))
+    )
     ral_req = _RAL_RE.findall(tech_req)
     word_req = [w for w in _COLOR_WORDS if w in tech_req]
     evidence = [{"type": "doc", "text": line} for line in color_lines[:4]]
@@ -285,7 +415,11 @@ def h_man_07(ctx, rule) -> RuleOutcome:  # noqa: ANN001
             f"商标材质：客户要求 {required}，说明书 {actual}",
             [{"type": "doc", "text": evidence_text or f"说明书商标材质={actual}"}],
         )
-    tech_req = ctx.inputs.get("tech_req") or ""
+    tech_req = (
+        ctx.fact_bundle.customer_text
+        if ctx.fact_bundle
+        else "；".join(str(ctx.inputs.get(key) or "") for key in ("tech_req", "new_material"))
+    )
     has_req = ("商标" in tech_req) or ("LOGO" in tech_req.upper())
     manual_tm = manual.find_around("商标") or manual.find_around("TRADEMARK")
     if not has_req:

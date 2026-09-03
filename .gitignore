@@ -9,6 +9,7 @@ __pycache__/
 # ===== 前端构建产物（含安全删除守卫备份目录）=====
 .next/
 .next-stale/
+.next-stale-*/
 .next-prod-keep/
 *.tsbuildinfo
 dist/
@@ -21,6 +22,11 @@ build/
 
 # ===== 缓存 =====
 .png_cache/
+tmp/
+output/
+.codegraph/
+.workbuddy/artifacts/
+.workbuddy/tmp/
 
 # ===== 环境与密钥 =====
 .env

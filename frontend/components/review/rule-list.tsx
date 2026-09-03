@@ -3,12 +3,11 @@
 import { useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, Search } from 'lucide-react';
 import { StarredBadge, VerdictIcon } from '@/components/ui/badges';
-import type { DomainSummaryView, RuleResultView } from '@/lib/api';
+import type { RuleResultView } from '@/lib/api';
 import { cn } from '@/lib/utils';
 
 interface Props {
   rules: RuleResultView[];
-  perDomain: DomainSummaryView[];
   selectedKey: string | null;
   onSelect: (ruleKey: string) => void;
 }
@@ -29,7 +28,7 @@ const DOMAIN_ORDER = ['说明书', '总图', '门端图', '侧板图', '前端�
  * 中栏：40 项审核列表。顶部 48px 分段进度条 + 判定筛选；下方 8 域 Accordion。
  * 标 * 项显示「重点」警示标签（AC-13，is_starred 驱动）。点击项 → 右栏详情。
  */
-export function RuleList({ rules, perDomain, selectedKey, onSelect }: Props) {
+export function RuleList({ rules, selectedKey, onSelect }: Props) {
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [filter, setFilter] = useState<FilterValue>('all');
   const [query, setQuery] = useState('');
@@ -47,13 +46,20 @@ export function RuleList({ rules, perDomain, selectedKey, onSelect }: Props) {
   );
 
   const domainStats = useMemo(() => {
-    const map = new Map<string, DomainSummaryView>(perDomain.map((d) => [d.domain, d]));
-    return DOMAIN_ORDER.map((name) => ({
-      name,
-      items: rules.filter((r) => r.domain === name),
-      stats: map.get(name),
-    })).filter((g) => g.items.length > 0);
-  }, [perDomain, rules]);
+    return DOMAIN_ORDER.map((name) => {
+      const items = rules.filter((r) => r.domain === name);
+      return {
+        name,
+        items,
+        stats: {
+          total: items.length,
+          pass: items.filter((r) => r.verdict === 'pass').length,
+          fail: items.filter((r) => r.verdict === 'fail').length,
+          warning: items.filter((r) => r.verdict === 'warning' || r.verdict === 'pending').length,
+        },
+      };
+    }).filter((g) => g.items.length > 0);
+  }, [rules]);
 
   const toggle = (name: string) => {
     setCollapsed((prev) => {
@@ -221,7 +227,7 @@ function Count({ label, n, color }: { label: string; n: number; color: string })
 }
 
 /** 分组行右侧迷你计数胶囊 */
-function DomainCounts({ stats }: { stats: DomainSummaryView }) {
+function DomainCounts({ stats }: { stats: { total: number; pass: number; fail: number; warning: number } }) {
   return (
     <span className="flex shrink-0 items-center gap-1 font-mono text-xs tabular-nums">
       {stats.fail > 0 && <span className="font-medium text-danger">{stats.fail}</span>}

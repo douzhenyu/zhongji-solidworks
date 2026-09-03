@@ -1,12 +1,14 @@
 'use client';
 
-import { FileText, FolderOpen } from 'lucide-react';
+import { FileText, FolderOpen, Trash2 } from 'lucide-react';
 import { TaskStatusBadge } from '@/components/ui/badges';
+import { Button } from '@/components/ui/button';
 import type { ProjectView } from '@/lib/api';
 import { formatBytes, formatDateTime } from '@/lib/utils';
 
 interface Props {
   projects: ProjectView[];
+  onDelete: (project: ProjectView) => void;
 }
 
 const KIND_LABEL: Record<string, string> = {
@@ -21,7 +23,7 @@ const KIND_LABEL: Record<string, string> = {
  * 最近任务表格（行含文件摘要 + 状态徽章 + 分段进度条）。行点击进入审图详情。
  * <768px 降级为卡片列表（桌面表格仍展示，宽度自适应）。
  */
-export function TaskTable({ projects }: Props) {
+export function TaskTable({ projects, onDelete }: Props) {
   return (
     <div className="overflow-hidden rounded-md border border-line bg-surface shadow-ring">
       <table className="w-full border-collapse text-left">
@@ -62,8 +64,26 @@ export function TaskTable({ projects }: Props) {
                 <TaskStatusBadge status={p.status} />
               </td>
               <td className="hidden px-4 py-3 text-sm text-muted md:table-cell">{formatDateTime(p.created_at)}</td>
-              <td className="px-4 py-3 text-right text-sm text-accent opacity-0 transition-opacity duration-fast group-hover:opacity-100">
-                查看
+              <td className="px-4 py-3">
+                <div className="flex items-center justify-end gap-1">
+                  <span className="text-sm text-accent opacity-0 transition-opacity duration-fast group-hover:opacity-100">
+                    查看
+                  </span>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="text-meta hover:bg-danger-bg hover:text-danger"
+                    disabled={p.status === 'running' || p.status === 'aggregating'}
+                    title={p.status === 'running' || p.status === 'aggregating' ? '任务执行中，不能删除' : '删除任务'}
+                    aria-label={`删除任务 ${p.name}`}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onDelete(p);
+                    }}
+                  >
+                    <Trash2 className="h-4 w-4" aria-hidden />
+                  </Button>
+                </div>
               </td>
             </tr>
           ))}

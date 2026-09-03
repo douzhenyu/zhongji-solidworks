@@ -110,14 +110,35 @@ def rerun_rule(session: Session, project_id: str, rule_key: str) -> dict:
         raise ApiError(4090, "单项重试次数已达上限（2 次）", http_status=409)
     if row.status == "running":
         raise ApiError(4090, "该项正在执行中", http_status=409)
-    if row.verdict not in ("error", "warning", "pending", "skipped"):
-        raise ApiError(4090, f"仅 error/warning 项可重跑，当前 {row.verdict}", http_status=409)
+    if row.verdict not in ("fail", "error", "warning", "pending", "skipped"):
+        raise ApiError(4090, f"仅 fail/error/warning 项可重跑，当前 {row.verdict}", http_status=409)
     row.attempts += 1
     row.verdict = "pending"
     row.status = "pending"
+    row.conclusion = ""
+    row.evidence = []
+    row.vlm_raw = None
+    row.tokens_in = None
+    row.tokens_out = None
+    row.cost_cny = None
+    row.latency_ms = None
     row.error = None
     row.started_at = None
     row.finished_at = None
+    if rule_key == "TM-01":
+        dependent = (
+            session.query(RuleResult)
+            .filter_by(project_id=project_id, rule_key="MAN-01")
+            .one_or_none()
+        )
+        if dependent is not None:
+            dependent.verdict = "pending"
+            dependent.status = "running"
+            dependent.conclusion = ""
+            dependent.evidence = []
+            dependent.error = None
+            dependent.started_at = None
+            dependent.finished_at = None
     push_event(
         session, project_id, rule_key, "task_status",
         {"status": "rerun_requested", "attempts": row.attempts},

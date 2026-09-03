@@ -77,7 +77,7 @@ export function EvidencePanel({ rule, files, activeEvidenceIndex, onJump, onReru
     );
   }
 
-  const canRerun = rule.verdict === 'error' || rule.verdict === 'warning';
+  const canRerun = rule.verdict === 'fail' || rule.verdict === 'error' || rule.verdict === 'warning';
 
   return (
     <div className="flex h-full min-w-0 flex-col bg-surface">
@@ -205,7 +205,11 @@ export function EvidencePanel({ rule, files, activeEvidenceIndex, onJump, onReru
             <MetaRow label="Tokens out" value={rule.tokens_out != null ? rule.tokens_out.toLocaleString() : '—'} mono />
             <MetaRow label="成本 (CNY)" value={rule.cost_cny != null ? `¥${rule.cost_cny.toFixed(3)}` : '—'} mono />
             <MetaRow label="延迟" value={rule.latency_ms != null ? `${rule.latency_ms} ms` : '—'} mono />
-            <MetaRow label="重试" value={String(rule.attempts ?? 0)} mono />
+            <MetaRow
+              label={rule.engine === 'vlm' ? '模型尝试' : '人工重跑'}
+              value={String(rule.engine === 'vlm' ? rule.vlm_attempts : rule.attempts)}
+              mono
+            />
             <MetaRow label="引擎" value={rule.engine === 'vlm' ? '视觉大模型' : '规则引擎'} />
           </dl>
         </section>
@@ -279,7 +283,8 @@ function ThicknessEvidenceCards({
   return (
     <div className="space-y-2.5">
       {cards.map((card) => {
-        const complete = !!card.drawing;
+        const missingThickness = card.drawing?.anchor.text.includes('图中序号') ?? false;
+        const complete = !!card.drawing && !missingThickness;
         const active = card.bom.index === activeEvidenceIndex || card.drawing?.index === activeEvidenceIndex;
         const StatusIcon = complete ? CheckCircle2 : XCircle;
         return (
@@ -307,7 +312,7 @@ function ThicknessEvidenceCards({
               />
               {card.drawing ? (
                 <PairedEvidenceRow
-                  label="图面厚度标注"
+                  label={missingThickness ? '图中序号定位' : '图面厚度标注'}
                   entry={card.drawing}
                   partCode={card.partCode}
                   onJump={onJump}
@@ -337,7 +342,7 @@ function PairedEvidenceRow({
   onJump: (anchor: EvidenceAnchor, index: number) => void;
 }) {
   const { anchor, index } = entry;
-  const locatable = anchor.type === 'pdf' && !!anchor.rect && anchor.page != null;
+  const locatable = (anchor.type === 'pdf' || anchor.type === 'doc') && !!anchor.file_id && !!anchor.rect && anchor.page != null;
   const text = compactEvidenceText(anchor.text, partCode);
   return (
     <div className="flex items-start gap-2 rounded-sm border border-line bg-surface px-2.5 py-2">
@@ -373,6 +378,10 @@ function PairedEvidenceRow({
 }
 
 function compactEvidenceText(text: string, partCode?: string): string {
+  if (/^TM-01 (VIEW|WAVE|VENT) /.test(text)) {
+    const detail = text.slice(text.indexOf(':') + 1).trim();
+    return detail.replace(/^(总图|商标图)切片：/, '');
+  }
   if (!text.includes('；绑定=')) return text;
   if (!partCode) return compactAttachmentList(text);
   const [value, bindings = ''] = text.split('；绑定=', 2);
@@ -497,7 +506,8 @@ interface CheckpointDefinition {
 
 interface GenericCheckpointCard {
   label: string;
-  basis: string[];
+  basis: IndexedEvidence[];
+  basisNote?: string;
   drawing: IndexedEvidence[];
   drawingNote?: string;
   verdict: RuleResultView['verdict'];
@@ -596,10 +606,19 @@ const CHECKPOINTS: Record<string, CheckpointDefinition[]> = {
     { label: '地板钉排布', keywords: ['地板钉'] },
     { label: '前端避开塑料角撑', keywords: ['角撑', '地板支撑', 'F240102', 'F241002'] },
   ],
-  'TM-01': [{ label: '门板波形一致性' }, { label: '通风器排布一致性' }],
+  'TM-01': [
+    { label: '门端视图', keywords: ['door_end'], basisNote: '对比两张切片的门板波形与通风器数量、位置。' },
+    { label: '侧板视图', keywords: [' side:'], basisNote: '对比两张切片的侧板波形与通风器数量、位置。' },
+    { label: '前端视图', keywords: ['front_end'], basisNote: '对比两张切片的前端波形与通风器数量、位置。' },
+    { label: '顶板视图', keywords: [' roof:'], basisNote: '对比两张切片的顶板波形与通风器数量、位置。' },
+  ],
   'TM-02': [{ label: 'ISO 标颜色' }, { label: '重量标颜色' }],
   'TM-04': [{ label: '重量标数值一致性' }, { label: '重量标格式' }],
   'TM-05': [{ label: '客户公司名称' }, { label: '客户公司地址' }],
+  'TM-06': [
+    { label: '允许堆码载荷（1.8g）', keywords: ['allowable_stacking_load_1_8g', '堆码'] },
+    { label: '横向刚性试验力', keywords: ['transverse_racking_test_force', '横向刚性'] },
+  ],
 };
 
 function buildGenericCheckpointCards(rule: RuleResultView): GenericCheckpointCard[] {
@@ -624,7 +643,8 @@ function buildGenericCheckpointCards(rule: RuleResultView): GenericCheckpointCar
     const checkpointVerdict = checkpointEntries.find(({ anchor }) => anchor.checkpoint_verdict)?.anchor.checkpoint_verdict;
     return {
       label: definition.label,
-      basis: [definition.basisNote, ...basisEntries.map(({ anchor }) => anchor.text)].filter((text): text is string => !!text),
+      basis: basisEntries,
+      basisNote: definition.basisNote,
       drawing: select(drawingPool, definition.drawingIndexes),
       drawingNote: definition.drawingNote,
       verdict: checkpointVerdict ?? rule.verdict,
@@ -670,17 +690,31 @@ function GenericEvidenceCards({
             <div className="space-y-2 text-sm">
               <div className="rounded-sm border border-line bg-surface px-2.5 py-2 text-fg-2">
                 <span className="text-xs font-medium text-meta">判定依据</span>
-                {(card.basis.length > 0 ? card.basis : [`审核要求：${card.label}`]).map((text, index) => (
-                  <p key={index} className="mt-1 break-words leading-relaxed">{text}</p>
-                ))}
+                {card.basisNote && <p className="mt-1 break-words leading-relaxed">{card.basisNote}</p>}
+                {card.basis.length > 0 ? (
+                  <div className="mt-1 space-y-1.5">
+                    {card.basis.map((entry) => (
+                      <PairedEvidenceRow key={entry.index} label={TYPE_LABEL[entry.anchor.type] ?? '判定依据'} entry={entry} onJump={onJump} />
+                    ))}
+                  </div>
+                ) : !card.basisNote ? (
+                  <p className="mt-1 break-words leading-relaxed">审核要求：{card.label}</p>
+                ) : null}
               </div>
               <div className="rounded-sm border border-line bg-surface px-2.5 py-2 text-fg-2">
                 <span className="text-xs font-medium text-meta">{rule.domain === '说明书' ? '资料证据' : '图面证据'}</span>
                 {card.drawingNote && <p className="mt-1 leading-relaxed">{card.drawingNote}</p>}
                 {card.drawing.length > 0 ? (
-                  <div className="mt-1 space-y-1.5">
+                  <div className={cn('mt-1 gap-2', rule.rule_key === 'TM-01' ? 'grid grid-cols-2' : 'space-y-1.5')}>
                     {card.drawing.map((entry) => (
-                      <PairedEvidenceRow key={entry.index} label={TYPE_LABEL[entry.anchor.type] ?? '审查证据'} entry={entry} onJump={onJump} />
+                      <PairedEvidenceRow
+                        key={entry.index}
+                        label={rule.rule_key === 'TM-01'
+                          ? tm01EvidenceLabel(entry.anchor.text)
+                          : (TYPE_LABEL[entry.anchor.type] ?? '审查证据')}
+                        entry={entry}
+                        onJump={onJump}
+                      />
                     ))}
                   </div>
                 ) : (
@@ -693,6 +727,13 @@ function GenericEvidenceCards({
       })}
     </div>
   );
+}
+
+function tm01EvidenceLabel(text: string): string {
+  const source = text.includes(' general ') ? '总图切片' : '商标图切片';
+  if (text.startsWith('TM-01 WAVE ')) return `${source} · 波形`;
+  if (text.startsWith('TM-01 VENT ')) return `${source} · 通风器`;
+  return source;
 }
 
 function MetaRow({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
