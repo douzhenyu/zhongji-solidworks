@@ -6,7 +6,6 @@ import {
   ChevronDown,
   ChevronRight,
   CircleAlert,
-  Clock3,
   Crosshair,
   RotateCcw,
   ScanText,
@@ -197,22 +196,6 @@ export function EvidencePanel({ rule, files, activeEvidenceIndex, onJump, onReru
           </section>
         )}
 
-        {/* 元数据 */}
-        <section className="mb-4">
-          <SectionTitle>执行信息</SectionTitle>
-          <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-            <MetaRow label="Tokens in" value={rule.tokens_in != null ? rule.tokens_in.toLocaleString() : '—'} mono />
-            <MetaRow label="Tokens out" value={rule.tokens_out != null ? rule.tokens_out.toLocaleString() : '—'} mono />
-            <MetaRow label="成本 (CNY)" value={rule.cost_cny != null ? `¥${rule.cost_cny.toFixed(3)}` : '—'} mono />
-            <MetaRow label="延迟" value={rule.latency_ms != null ? `${rule.latency_ms} ms` : '—'} mono />
-            <MetaRow
-              label={rule.engine === 'vlm' ? '模型尝试' : '人工重跑'}
-              value={String(rule.engine === 'vlm' ? rule.vlm_attempts : rule.attempts)}
-              mono
-            />
-            <MetaRow label="引擎" value={rule.engine === 'vlm' ? '视觉大模型' : '规则引擎'} />
-          </dl>
-        </section>
       </div>
     </div>
   );
@@ -734,16 +717,4 @@ function tm01EvidenceLabel(text: string): string {
   if (text.startsWith('TM-01 WAVE ')) return `${source} · 波形`;
   if (text.startsWith('TM-01 VENT ')) return `${source} · 通风器`;
   return source;
-}
-
-function MetaRow({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
-  return (
-    <div>
-      <dt className="flex items-center gap-1 text-xs text-muted">
-        <Clock3 className="h-3 w-3" aria-hidden />
-        {label}
-      </dt>
-      <dd className={cn('mt-0.5 text-fg-2', mono && 'font-mono tabular-nums')}>{value}</dd>
-    </div>
-  );
 }

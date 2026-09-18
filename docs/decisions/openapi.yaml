@@ -448,9 +448,6 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/Error'
-          example:
-            code: 400
-            message: "customer_inputs.revision_reason: 至少选择一个常规修改原因"
     FileMissing:
       description: 文件缺失或路径不可读（4001）
       content:
@@ -569,7 +566,7 @@ components:
 
     CustomerInputs:
       type: object
-      required: [tech_req, revision_reason]
+      required: [tech_req]
       properties:
         tech_req:
           type: string

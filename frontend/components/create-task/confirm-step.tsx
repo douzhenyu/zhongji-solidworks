@@ -64,16 +64,6 @@ export function ConfirmStep({
         <dl className="space-y-2 text-sm">
           <Row label="技术要求" value={inputs.tech_req} />
           {inputs.new_material && <Row label="新材料/工艺" value={inputs.new_material} />}
-          <Row
-            label="修改原因"
-            value={
-              inputs.revision_reason
-                ? inputs.revision_reason.type === '其他'
-                  ? `${inputs.revision_reason.type}：${inputs.revision_reason.other_text ?? ''}`
-                  : inputs.revision_reason.type
-                : '未选择'
-            }
-          />
         </dl>
       </section>
 

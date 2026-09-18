@@ -17,7 +17,7 @@ class RevisionReason(BaseModel):
 class CustomerInputs(BaseModel):
     tech_req: str = Field(min_length=1)
     new_material: str = ""
-    revision_reason: RevisionReason
+    revision_reason: RevisionReason | None = None
 
 
 class ProjectFileInput(BaseModel):

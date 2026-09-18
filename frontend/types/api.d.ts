@@ -291,7 +291,7 @@ export interface components {
             tech_req: string;
             /** @description 新材料/新技术/工艺改进（多行文本，选填） */
             new_material?: string;
-            revision_reason: {
+            revision_reason?: {
                 /** @enum {string} */
                 type: "部门要求" | "标准更新" | "其他";
                 /** @description type=其他 时的补充说明 */

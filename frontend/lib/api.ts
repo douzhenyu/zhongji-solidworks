@@ -139,7 +139,7 @@ function normalizeProject(p: components['schemas']['Project'] | undefined): Proj
     id: n(p?.id, ''),
     name: n(p?.name, '未命名任务'),
     status: n(p?.status, 'created'),
-    customer_inputs: n(p?.customer_inputs, { tech_req: '', revision_reason: { type: '部门要求' } }),
+    customer_inputs: n(p?.customer_inputs, { tech_req: '' }),
     files: (p?.files ?? []).map(normalizeFile),
     created_at: n(p?.created_at, ''),
     updated_at: n(p?.updated_at, ''),

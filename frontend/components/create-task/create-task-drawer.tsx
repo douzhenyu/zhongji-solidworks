@@ -59,7 +59,7 @@ export function CreateTaskDrawer({ open, onClose, onCreated }: Props) {
     step === 0
       ? files.length > 0 && files.every((f) => f.path.trim().length > 0)
       : step === 1
-        ? inputs.tech_req.trim().length > 0 && inputs.revision_reason?.type != null
+        ? inputs.tech_req.trim().length > 0
         : name.trim().length > 0;
 
   const handleSubmit = async () => {
@@ -71,7 +71,6 @@ export function CreateTaskDrawer({ open, onClose, onCreated }: Props) {
         customer_inputs: {
           tech_req: inputs.tech_req.trim(),
           new_material: inputs.new_material?.trim() || '',
-          revision_reason: inputs.revision_reason ?? { type: '部门要求' },
         },
         files: files.map((f) => ({ kind: f.kind, path: f.path.trim() })),
       });

@@ -220,12 +220,12 @@ class TestAC06RequiredValidation:
                   "files": [{"kind": "docx", "path": str(next(DATA_DIR.glob("*.docx")))}]},
         )
 
-    def test_missing_revision_reason_rejected(self):
+    def test_missing_revision_reason_accepted(self):
         with TestClient(app) as client:
             ci = _customer_inputs()
             ci.pop("revision_reason")
             resp = self._post(client, ci)
-            assert resp.status_code == 422, resp.text
+            assert resp.status_code == 201, resp.text
 
     def test_empty_revision_reason_type_rejected(self):
         with TestClient(app) as client:
