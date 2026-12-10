@@ -375,7 +375,8 @@ internal static class SolidWorksSpatialAnalyzer
         IModelDoc2 drawingModel = null;
         try
         {
-            app = (ISldWorks)new SldWorksClass();
+            Type applicationType = Type.GetTypeFromProgID("SldWorks.Application", true);
+            app = (ISldWorks)Activator.CreateInstance(applicationType);
             app.Visible = false;
             result.solidWorksRevision = app.RevisionNumber();
 
