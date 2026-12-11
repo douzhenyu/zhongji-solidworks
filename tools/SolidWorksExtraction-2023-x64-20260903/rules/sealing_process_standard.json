@@ -1,0 +1,65 @@
+{
+  "standardId": "Q/CIMC 40103-2007",
+  "title": "干货集装箱密封胶施工工艺规范",
+  "sourceFile": "干货集装箱密封胶施工工艺规范.pdf",
+  "sourceSha256": "ca90dbb5141e8ed62bce13eeb5edcde890979f6fbcbcc10420d2a6a96041e427",
+  "drawingRoles": {
+    "GENERAL_DRAWING": {
+      "label": "总装配图",
+      "requirement": "总装配图应覆盖其所示底架、门端、侧板、前端和顶板连接处的适用密封位置，并能把打胶标注绑定到具体对象。",
+      "targets": [
+        {"label": "底架与木地板连接", "clause": "4.1、4.6", "pdfPages": [4, 12], "figures": [2, 16, 17], "keywords": ["B100001", "B103001", "B103003", "B110001", "B130306", "F140401"]},
+        {"label": "门端门框、门封胶条和铰链连接", "clause": "4.2、4.5、4.10-4.12、4.14", "pdfPages": [5, 22], "figures": [6, 13, 25, 28, 31, 36], "keywords": ["E100007", "E170101", "E200008", "E260101", "锁杆", "HINGE", "DOOR"]},
+        {"label": "侧板、顶侧梁和通风器连接", "clause": "4.3、4.7-4.9", "pdfPages": [6, 15], "figures": [8, 19, 21, 24], "keywords": ["S010101", "S010102", "S030101", "S040101", "S050001", "VENTILATOR"]},
+        {"label": "前墙板、前楣和前端地板支撑连接", "clause": "4.6、4.8、4.13", "pdfPages": [10, 20], "figures": [16, 21, 33], "keywords": ["F080101", "F140401", "F200201", "F240102", "F241002"]},
+        {"label": "顶板薄板焊道内侧密封", "clause": "4.8", "pdfPages": [13, 14], "figures": [21, 22, 23], "keywords": ["R010501", "ROOF PANEL", "顶板"]}
+      ]
+    },
+    "DOOR_END_DRAWING": {
+      "label": "门端装配图",
+      "requirement": "门端图应标出门铰链和门搭扣背面立缝、门封胶条背面及外侧、门封铆钉、门铰链顶部、锁杆螺栓或铆钉等适用密封位置。",
+      "targets": [
+        {"label": "门铰链、门搭扣背面立缝", "clause": "4.2、4.12", "pdfPages": [5, 19], "figures": [6, 31], "keywords": ["E200008", "E260101", "HINGE", "KEEPER"]},
+        {"label": "门封胶条背面及外侧", "clause": "4.5、4.11", "pdfPages": [9, 18], "figures": [13, 28, 29], "keywords": ["E100007", "DOOR GASKET", "门封胶条"]},
+        {"label": "门封铆钉和门框连接", "clause": "4.10", "pdfPages": [15, 17], "figures": [25, 26], "keywords": ["RIVET", "HUCK", "QJ3148", "铆钉"]},
+        {"label": "门横梁、门槛和门柱缝隙", "clause": "4.12、4.13", "pdfPages": [18, 20], "figures": [31, 33], "keywords": ["E170101", "E181201", "E010101", "E011001"]},
+        {"label": "锁杆装配螺栓、铆钉箱内密封", "clause": "4.14", "pdfPages": [20, 22], "figures": [36], "keywords": ["LOCKING", "锁杆", "BOLT", "RIVET"]}
+      ]
+    },
+    "SIDE_WALL_DRAWING": {
+      "label": "侧板装配图",
+      "requirement": "侧板图应标出通风器及其铆钉、箱内搭接间断焊缝、薄板焊道和适用铆钉的密封位置。",
+      "targets": [
+        {"label": "通风器周边及通风器铆钉", "clause": "4.3、4.9", "pdfPages": [6, 15], "figures": [8, 9, 24], "keywords": ["S050001", "VENTILATOR"]},
+        {"label": "侧板搭接间断焊缝", "clause": "4.7", "pdfPages": [12, 13], "figures": [19, 20], "keywords": ["S010101", "S010102", "S030101", "SIDE PANEL"]},
+        {"label": "薄板焊道及顶侧梁连接", "clause": "4.8", "pdfPages": [13, 14], "figures": [21, 22, 23], "keywords": ["S040101", "TOP SIDE RAIL", "顶侧梁"]},
+        {"label": "侧板适用铆钉箱内密封", "clause": "4.9", "pdfPages": [14, 15], "figures": [24], "keywords": ["QJ3148", "RIVET", "HUCK", "铆钉"]}
+      ]
+    },
+    "FRONT_END_DRAWING": {
+      "label": "前端装配图",
+      "requirement": "前端图应标出前端地板支撑、前端下梁、前墙板焊道和前楣连接等适用密封位置。",
+      "targets": [
+        {"label": "前端地板支撑和前端下梁", "clause": "4.6", "pdfPages": [10, 12], "figures": [16, 17], "keywords": ["F240102", "F241002", "F140401", "FLOOR SUPPORT", "FRONT SILL"]},
+        {"label": "前墙板薄板焊道", "clause": "4.8", "pdfPages": [13, 14], "figures": [21, 22], "keywords": ["F080101", "FRONT PANEL", "前墙板"]},
+        {"label": "前楣和前角柱连接", "clause": "4.8、4.13", "pdfPages": [13, 20], "figures": [21, 33], "keywords": ["F200201", "F050201", "F052001", "FRONT HEADER"]}
+      ]
+    },
+    "BASE_FRAME_DRAWING": {
+      "label": "底架装配图",
+      "requirement": "底架图应标出地板中梁、地板角钢、门槛、底侧梁、前端下梁以及木地板周边等适用密封位置。",
+      "targets": [
+        {"label": "地板中梁、地板角钢、门槛和底侧梁", "clause": "4.1", "pdfPages": [4, 5], "figures": [2, 3, 4], "keywords": ["B070101", "B080101", "B110001", "B130306", "DOOR SILL"]},
+        {"label": "木地板周边及地板梁连接", "clause": "4.6", "pdfPages": [10, 12], "figures": [16, 17], "keywords": ["B100001", "B103001", "B103003", "PLYWOOD", "FLOOR"]},
+        {"label": "底架下部底侧梁和前端下梁连接", "clause": "4.13", "pdfPages": [19, 20], "figures": [33, 34], "keywords": ["B130306", "F140401", "BOTTOM SIDE RAIL", "FRONT SILL"]}
+      ]
+    },
+    "ROOF_PANEL_DRAWING": {
+      "label": "顶板装配图",
+      "requirement": "顶板图应对顶板薄板焊道内侧是否需要密封作出明确表达，并把密封标注绑定到顶板焊缝对象。",
+      "targets": [
+        {"label": "顶板薄板波纹焊道内侧", "clause": "4.8", "pdfPages": [13, 14], "figures": [21, 22, 23], "keywords": ["R010501", "ROOF PANEL", "顶板"]}
+      ]
+    }
+  }
+}

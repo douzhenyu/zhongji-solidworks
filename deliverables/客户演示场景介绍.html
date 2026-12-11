@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-node-id="BIrmdhEQzWMWM3PD2gEnq8">
+<head data-page-node-id="nDcsLM4v0cviWFluyBrf4c">
+<meta charset="UTF-8" data-page-node-id="1xVDcclnN4uFJseDjfqECV">
+<meta name="viewport" content="width=device-width, initial-scale=1.0" data-page-node-id="h2ZpyNCsCtwAsASSbSyAvX">
+<title>智能审图 · 客户场景介绍（痛点 / 方案 / 价值）</title>
+<style>
+  :root{
+    --ink:#1f2733;
+    --ink-2:#4a5568;
+    --ink-3:#8a94a6;
+    --line:#e3e8ef;
+    --bg:#f6f8fb;
+    --card:#ffffff;
+    --accent:#1d5fd6;
+    --accent-soft:#eaf1fd;
+    --warn:#b45309;
+    --warn-soft:#fef6e7;
+    --ok:#0f7b55;
+    --ok-soft:#e8f5ef;
+    --future:#6b3fd4;
+    --future-soft:#f1ecfd;
+    --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:"Microsoft YaHei","微软雅黑","PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif;
+    color:var(--ink);
+    background:var(--bg);
+    line-height:1.75;
+    font-size:15.5px;
+  }
+  .page{max-width:960px;margin:0 auto;padding:0 28px 80px;}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    background:linear-gradient(135deg,#0d2f6e 0%,#1d5fd6 70%,#3b82f6 100%);
+    color:#fff;
+    border-radius:0 0 22px 22px;
+    padding:56px 48px 44px;
+    margin-bottom:36px;
+  }
+  .hero .kicker{
+    display:inline-block;
+    font-size:12.5px;letter-spacing:.22em;
+    border:1px solid rgba(255,255,255,.45);
+    border-radius:999px;
+    padding:4px 14px;
+    margin-bottom:20px;
+    opacity:.92;
+  }
+  .hero h1{font-size:34px;font-weight:700;letter-spacing:.02em;margin-bottom:12px;}
+  .hero .sub{font-size:16.5px;opacity:.9;max-width:720px;}
+  .hero .meta{margin-top:26px;font-size:13px;opacity:.75;display:flex;gap:22px;flex-wrap:wrap;}
+
+  /* ---------- Summary band ---------- */
+  .summary{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:28px 32px;
+    margin-bottom:44px;
+    box-shadow:0 1px 3px rgba(31,39,51,.05);
+  }
+  .summary h2{font-size:17px;margin-bottom:10px;color:var(--accent);}
+  .summary p{color:var(--ink-2);font-size:15px;}
+  .summary strong{color:var(--ink);}
+
+  /* ---------- Section headers ---------- */
+  .sec{margin-bottom:52px;}
+  .sec-head{display:flex;align-items:baseline;gap:16px;margin-bottom:8px;}
+  .sec-num{
+    font-family:var(--mono);
+    font-size:15px;font-weight:700;color:var(--accent);
+    background:var(--accent-soft);
+    border-radius:8px;padding:3px 12px;letter-spacing:.08em;
+  }
+  .sec-head h2{font-size:25px;font-weight:700;}
+  .sec-intro{color:var(--ink-2);font-size:15px;max-width:820px;margin-bottom:22px;}
+
+  /* ---------- Pain cards ---------- */
+  .pain-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .pain{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:22px 24px;
+  }
+  .pain.wide{grid-column:1 / -1;}
+  .pain .tag{
+    display:inline-block;font-size:12px;font-weight:600;color:var(--warn);
+    background:var(--warn-soft);border-radius:6px;padding:2px 10px;margin-bottom:10px;
+    letter-spacing:.06em;
+  }
+  .pain h3{font-size:16.5px;margin-bottom:8px;}
+  .pain p{font-size:14px;color:var(--ink-2);}
+  .pain p + p{margin-top:6px;}
+  .pain .quote{
+    margin-top:10px;font-size:13.5px;color:var(--ink-3);
+    border-left:3px solid var(--line);padding-left:12px;font-style:normal;
+  }
+
+  /* ---------- Solution blocks ---------- */
+  .sol-block{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:28px 32px;margin-bottom:18px;
+  }
+  .sol-block h3{font-size:18px;margin-bottom:14px;display:flex;align-items:center;gap:10px;}
+  .sol-block h3 .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);flex:none;}
+  .sol-block p{color:var(--ink-2);font-size:14.5px;margin-bottom:10px;}
+  .sol-block ul{margin:6px 0 10px 0;padding-left:2px;list-style:none;}
+  .sol-block li{
+    position:relative;padding-left:22px;color:var(--ink-2);font-size:14.5px;margin-bottom:7px;
+  }
+  .sol-block li::before{
+    content:"";position:absolute;left:4px;top:.72em;
+    width:7px;height:7px;border-radius:2px;background:var(--accent);opacity:.55;
+  }
+  .sol-block li strong, .sol-block p strong{color:var(--ink);}
+  .kw{color:var(--accent);font-weight:600;}
+
+  .engine-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0 6px;}
+  .engine{
+    border:1px solid var(--line);border-radius:12px;padding:18px 20px;background:#fbfcfe;
+  }
+  .engine h4{font-size:15px;margin-bottom:8px;}
+  .engine h4 .chip{
+    font-size:11.5px;font-weight:600;border-radius:5px;padding:1px 8px;margin-right:8px;vertical-align:2px;
+  }
+  .chip.data{background:var(--accent-soft);color:var(--accent);}
+  .chip.vision{background:#eef2f7;color:var(--ink-2);}
+  .engine p{font-size:13.5px;color:var(--ink-2);margin-bottom:0;}
+  .engine em{font-style:normal;color:var(--ink);}
+
+  .cap-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0 4px;}
+  .cap{
+    border:1px solid #ddd3f5;background:var(--future-soft);
+    border-radius:12px;padding:18px 20px;
+  }
+  .cap h4{font-size:15px;color:var(--future);margin-bottom:8px;}
+  .cap p{font-size:13.5px;color:#4c3a78;margin-bottom:0;}
+
+  /* ---------- Boundary table ---------- */
+  table.boundary{
+    width:100%;border-collapse:collapse;font-size:13.8px;margin-top:14px;
+    background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;
+  }
+  table.boundary th{
+    background:#f0f3f8;color:var(--ink);text-align:left;font-size:13px;
+    padding:11px 14px;border-bottom:1px solid var(--line);font-weight:700;
+  }
+  table.boundary td{
+    padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink-2);
+  }
+  table.boundary tr:last-child td{border-bottom:none;}
+  table.boundary td.env{color:var(--ink);font-weight:600;white-space:nowrap;}
+  table.boundary td.demo-cell{background:#fcfdff;}
+  table.boundary td.moi-cell{background:#faf8ff;}
+  .pill{font-size:11px;font-weight:600;border-radius:5px;padding:1px 7px;margin-right:6px;white-space:nowrap;}
+  .pill.demo{background:#eef2f7;color:var(--ink-2);}
+  .pill.moi{background:var(--future-soft);color:var(--future);}
+
+  /* ---------- Roadmap ---------- */
+  .roadmap{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;margin-top:18px;counter-reset:phase;}
+  .phase{position:relative;padding:20px 22px;background:var(--card);border:1px solid var(--line);}
+  .phase:first-child{border-radius:12px 0 0 12px;}
+  .phase:last-child{border-radius:0 12px 12px 0;}
+  .phase + .phase{border-left:none;}
+  .phase::after{
+    content:"→";position:absolute;right:-11px;top:50%;transform:translateY(-50%);
+    width:22px;height:22px;background:var(--accent);color:#fff;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-size:12px;z-index:2;
+  }
+  .phase:last-child::after{display:none;}
+  .phase .ph-tag{
+    font-family:var(--mono);font-size:12px;color:var(--accent);letter-spacing:.1em;margin-bottom:6px;display:block;
+  }
+  .phase h4{font-size:15px;margin-bottom:7px;}
+  .phase p{font-size:13px;color:var(--ink-2);margin-bottom:0;}
+  .phase.now{background:#fbfcff;}
+  .phase.next{background:var(--future-soft);border-color:#ddd3f5;}
+
+  /* ---------- Value ---------- */
+  .val-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .val{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px 26px;
+  }
+  .val.wide{grid-column:1 / -1;}
+  .val .v-ico{
+    width:38px;height:38px;border-radius:10px;background:var(--ok-soft);
+    display:flex;align-items:center;justify-content:center;margin-bottom:14px;
+  }
+  .val h3{font-size:16.5px;margin-bottom:8px;}
+  .val p{font-size:14px;color:var(--ink-2);}
+  .val p + p{margin-top:8px;}
+  .metric-row{display:flex;gap:14px;margin-top:14px;flex-wrap:wrap;}
+  .metric{
+    flex:1;min-width:150px;background:#fbfcfe;border:1px solid var(--line);
+    border-radius:10px;padding:12px 16px;text-align:center;
+  }
+  .metric b{display:block;font-size:21px;color:var(--accent);font-weight:700;}
+  .metric span{font-size:12px;color:var(--ink-3);}
+
+  .note{
+    background:var(--warn-soft);border:1px solid #f3dfb6;border-radius:12px;
+    padding:16px 20px;font-size:13.5px;color:#7c4a03;margin-top:20px;
+  }
+  .note b{color:#5d3802;}
+
+  footer{
+    margin-top:56px;padding-top:22px;border-top:1px solid var(--line);
+    font-size:12.5px;color:var(--ink-3);
+  }
+
+  @media (max-width:760px){
+    .pain-grid,.engine-grid,.cap-grid,.val-grid{grid-template-columns:1fr;}
+    .roadmap{grid-template-columns:1fr;}
+    .phase{border-radius:12px !important;}
+    .phase + .phase{border-left:1px solid var(--line);border-top:none;}
+    .phase::after{display:none;}
+    .hero{padding:40px 28px 34px;}
+  }
+  @media print{
+    body{background:#fff;}
+    .hero{border-radius:0;}
+  }
+</style>
+</head>
+<body data-page-node-id="1cdM7Zb507pmfpKRS1KH1h">
+
+<div class="hero" data-page-node-id="uk5UAK0WmWvqWVbFOuP24E">
+  <div class="page" style="padding:0;max-width:100%;" data-page-node-id="6RvtJXQy8iQKNwJGclw43n">
+    <span class="kicker" data-page-node-id="syHcbuIAUFnEP3J4YtrV9e">CUSTOMER SCENARIO BRIEF · 客户演示版</span>
+    <h1 data-page-node-id="YDXw83lFdKAPgzf6nnpCQ6">工程图纸智能审图：让每一张图都经得起核对</h1>
+    <div class="sub" data-page-node-id="MwC2PY5CqslvITzUf3BZyF">面向集装箱工程图纸审查场景 —— 从"人工逐项对照、凭经验兜底"走向"数据驱动、证据可溯"的智能审图方案。本方案按 <b data-page-node-id="GW3qLrMQ1u0S6DQjJinpgI">痛点 → 方案 → 价值</b> 三个维度展开，并说明当前演示（Demo）与 MOI 平台能力的衔接路径。</div>
+    <div class="meta" data-page-node-id="vl594MJFxWNMdgODEqBbBJ">
+      <span data-page-node-id="0RTCqrBLYy8X09wHvBnSGM">适用场景：商标图 / 总图 / 零件工程图 / 技术说明书交叉审查</span>
+      <span data-page-node-id="sgE8hhRwjiF2aTdfo5eDlB">文档性质：客户演示介绍文案（HTML）</span>
+      <span data-page-node-id="dVhJl2tc1QPDEh6cfMkvnl">2026 年 9 月</span>
+    </div>
+  </div>
+</div>
+
+<div class="page" data-page-node-id="tBftWGUy2O95LPtCn4ofga">
+
+  <!-- ================= 导语 ================= -->
+  <div class="summary" data-page-node-id="wtQmT7KcJ68rRGEEFkhmV3">
+    <h2 data-page-node-id="4B523BXb2MWDP905pXGZmk">一页概览</h2>
+    <p data-page-node-id="aPaFjgv0tALTpFoW6dPAKs"><strong data-page-node-id="FdAPGmQAmJSlNFVPh07leN">我们要解决的事情很具体：</strong>集装箱工程图纸的审查，核心不是评判"图面好不好看"，而是判定"<strong data-page-node-id="sxK3wbP8R1HazQCdBYjrVf">该标的标了没有、多源数值一致不一致</strong>"——漏标、错标、不一致，任何一条流出到下游，都意味着返工与交付风险。</p>
+    <p style="margin-top:8px;" data-page-node-id="5MSeNHbBkOYwkG88pUyn9k">我们以一套<strong data-page-node-id="6OS4Gv2NBcQonKs33LlcW2">可运行的智能审图演示系统</strong>呈现目标工作形态：40 项审查规则、8 大审查域、双引擎判定（数据提取比对 + 视觉语言模型）、证据逐条定位高亮。演示系统用于快速对齐场景与验收标准；<strong data-page-node-id="uy5JTLHwTXZHaFnvDzejrL">生产化落地将由 MOI 平台承接</strong>——以 MOI 开箱即用的数据处理能力（Data）直连 SolidWorks 源文件，以 Coding Agent 替代预置规则与视觉模型判断，共同打造可持续演进的智能应用。</p>
+  </div>
+
+  <!-- ================= 01 痛点 ================= -->
+  <div class="sec" id="pain" data-page-node-id="qkaYznWtOvWAyuEscL0dkC">
+    <div class="sec-head" data-page-node-id="AID0X2FKkFi4jAZV8dVHZq"><span class="sec-num" data-page-node-id="PRwSViDzusmwLa1hhcGAE3">01</span><h2 data-page-node-id="EEaypN7TdV0FutmHHkwRls">痛点：审图为什么难、慢、查不住</h2></div>
+    <p class="sec-intro" data-page-node-id="gVEDifhSkPAmCeV0elKAeq">结合历次方案沟通中确认的实际情况，当前人工审图模式面临五类结构性困难。它们不是"人不够认真"，而是任务本身的复杂度超出了人工核对的能力边界。</p>
+
+    <div class="pain-grid" data-page-node-id="FjZgJkFGM34QsnVP9EBrMV">
+      <div class="pain" data-page-node-id="yAmubsMuvpHE70sapwoWZr">
+        <span class="tag" data-page-node-id="o757D0Msp4OGGkr3AugXUS">痛点 1 · 标准源分散</span>
+        <h3 data-page-node-id="CdAEg2sy8Dpte3HMYEMiEF">审图依据横跨六类材料，人工对照易挂一漏万</h3>
+        <p data-page-node-id="z6rdqGzXcX0IoX01FlOAuh">一次完整审查需要同时对照：客户邮件与客制化要求、企业审图经验库、常规技术规范、技术说明书、总图、商标图与零件工程图。标准是<strong data-page-node-id="KVJmc5khT6Bmcf7z0AxUXI">前置输入</strong>，而被审对象是设计产出物——两者交叉核对，任何单项遗漏都难以在事后追溯。</p>
+      </div>
+
+      <div class="pain" data-page-node-id="l6IVAs0G01DZq3ItGt7fs9">
+        <span class="tag" data-page-node-id="mbmpzNrNkgfwLjqFbhwC7z">痛点 2 · 漏标难查</span>
+        <h3 data-page-node-id="leQQLfvJ7Ejf3bH3UbAlc2">"该标的标了没"最依赖经验，也最容易漏</h3>
+        <p data-page-node-id="huCB9z2kQBgHHVfoIjwDcd">钣金件厚度是否漏标、焊接符号与打胶符号在装配位置上是否该标而未标——这类"缺失类"问题没有显式错误可供比对，符号种类多、零件常跨多个视图、各客户标准还不统一，纯靠看图定位极易误判、漏判。</p>
+      </div>
+
+      <div class="pain" data-page-node-id="5yAFrGAkSdd0AKnKkN4tlN">
+        <span class="tag" data-page-node-id="gqfbZZw34DRdSj8WdTgADK">痛点 3 · 数值一致性复杂</span>
+        <h3 data-page-node-id="Bbi9ia4xCFCuDjuu3g5KVP">同一数值散落三处，还要经过公式换算</h3>
+        <p data-page-node-id="H7WaDNIjaqqe7K0Zs4DSPT">总重 / 自重 / 容积等关键数值需在<strong data-page-node-id="CLOXc0DMRRI4uvM0vtktQe">商标图、总图、技术说明书三处互核</strong>；部分载荷值（如堆码载荷）还需经公式换算（载荷 × 4 ÷ 1.8g）后才能与说明书核对。逐处肉眼比对既慢，又难以保证每一处都真的比过。</p>
+      </div>
+
+      <div class="pain" data-page-node-id="KydjT3fUYTE6DiiwkOqmNL">
+        <span class="tag" data-page-node-id="U5kOtZ3ZKQBDlree3A2wzj">痛点 4 · 时效压力</span>
+        <h3 data-page-node-id="LEoizKnYytBOcvJqzFGspI">"不快、不准，都不会用"</h3>
+        <p data-page-node-id="QBF9HFselGVIUVOmD3xBAI">工程师需要在设计界面内<strong data-page-node-id="qvBgcIfEXbYmXJ7iOPwFtV">就地完成自审</strong>——审查入口若远离工作界面、或单次审查动辄一二十分钟以上，工程师宁可自己看完。方案必须优先保住时效与易用性，先抓高频错误，而非追求一步到位的 100% 自动化。</p>
+      </div>
+
+      <div class="pain wide" data-page-node-id="eB7TXb2NGGw30npD4XUvcE">
+        <span class="tag" data-page-node-id="SklJjaIMnwKuri8w7JoRCT">痛点 5 · 图形类检查难以自动化</span>
+        <h3 data-page-node-id="4Q2M3Q4VnC2UKBipXxBXdD">数值好提，图形难认：复杂图形识别是行业级难题</h3>
+        <p data-page-node-id="RuwDB3RgoBgYObKpX8uOnd">文本与数值类信息（重量、板厚、公司名、地址）可以可靠提取；但商标图中的<strong data-page-node-id="OOszEX9kpDfJcRyFMHHLys">波形形状与数量、通风器等附件的排布位置</strong>属于复杂图形——线条重合处难以分辨、大面积平直区域容易漏检，纯视觉模型的识别效果与人类直觉存在明显错位。同时，打胶、焊接等符号在模型中往往只是"文字注释、没有属性"，规则引擎也难以直接计算。</p>
+        <p class="quote" data-page-node-id="R6jpXjVZJXtBXHOdDKQFNR">这正是需要"数据处理 + 编程智能"组合拳的原因：图形问题不能只靠"看"，更要靠"算"——把图纸与模型还原成可计算的结构化数据，才可能既准又快。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 02 方案 ================= -->
+  <div class="sec" id="solution" data-page-node-id="Nw8zgBHsMkcLbFj3qWfUSZ">
+    <div class="sec-head" data-page-node-id="eO0Wv9MBCWW1u1VW1CBlW4"><span class="sec-num" data-page-node-id="XyRKcBkdoGntBrUcAS3AH0">02</span><h2 data-page-node-id="9fFTF8x4UO3IzkFFYVm5F1">方案：数据驱动的智能审图工作台</h2></div>
+    <p class="sec-intro" data-page-node-id="JH2KO92rKn3ThuDzLKeoWa">方案的总体思路一句话概括：<strong data-page-node-id="YDPlJ7DRoBrLnGM85c6tIQ">把"人工逐项对照"变成"数据逐项核验 + 例外人工处理"</strong>。下面先介绍当前演示系统的实际形态，再说明 MOI 平台能力如何承接生产化，最后给出两者清晰的边界与演进路线。</p>
+
+    <!-- 2.1 demo -->
+    <div class="sol-block" data-page-node-id="Sae37IVFX0LvcuyGrMyiNz">
+      <h3 data-page-node-id="Fl6RUkLzxiarfASAIOlfKK"><span class="dot" data-page-node-id="LBDFJGjEfNb4aGFGzKzbEd"></span>演示系统当前形态：40 项规则 · 8 大审查域 · 双引擎判定</h3>
+      <p data-page-node-id="31L1hWKs5HpiDaPt7DxIOn">演示系统以真实集装箱图纸数据运行，覆盖四类审查目标（与历次沟通确认的检查目标一致）：<strong data-page-node-id="lp0izhGL2SOVHGk6SBgGgm">① 说明书与图纸一致性　② 商标图审查　③ 尺寸与厚度标注　④ 关键数值交叉核验</strong>。</p>
+
+      <div class="engine-grid" data-page-node-id="ELuHpzFr98A8mULGbSqnkG">
+        <div class="engine" data-page-node-id="BsfQotG4edp0JFmAlHWgrS">
+          <h4 data-page-node-id="EYRCsMhKoM482Zz6UUXnXC"><span class="chip data" data-page-node-id="e7giMfVD7cHc7uEey3yuGA">引擎 A</span>规则引擎 —— 常规数据提取比对</h4>
+          <p data-page-node-id="XwANk3jUnAm5PgSfHapn41">对<strong data-page-node-id="BvaI1ZF4lQ4OD7q9gqLMpU">结构化属性数据</strong>做确定性核验：零件厚度直读源属性数据并与图面标注比对（不依赖二维图片）、说明书与图纸的数值一致性、总图内外尺寸与容积核对、铭牌公司名 / 地址 / 载荷值（含公式换算）核对。凡有属性、有固定规则的项目，一律走数据比对，<em data-page-node-id="Y5x5NszYgaOO8CJxqHpHfA">结果确定、可复现</em>。</p>
+        </div>
+        <div class="engine" data-page-node-id="zcHsGD9hL7JRAmqjZGMlX7">
+          <h4 data-page-node-id="VpUJJpstBrBJSevsqisCrm"><span class="chip vision" data-page-node-id="Vkv07gkdeRdLUj4wPbs2Bp">引擎 B</span>视觉语言模型（VLM）—— 图形与版面判定</h4>
+          <p data-page-node-id="yQdYwbwZ281F5RslTTVWXd">对<strong data-page-node-id="UYutpAmGhmX3QEFqCSfpL4">必须"看图"才能判定的项目</strong>（商标图波形与附件排布、图形一致性等）引入视觉语言模型辅助判定，并输出置信度提示。当前演示中该引擎承担商标图等 6 项强制视觉审查，同时坦诚标注其边界：复杂图形识别率仍待提升，这正是后续用 Coding Agent 基于结构化数据"计算判定"来替代的部分。</p>
+        </div>
+      </div>
+
+      <ul data-page-node-id="JklTDGLGw3ZGDaay30MUpW">
+        <li data-page-node-id="mUhVweiDkmW2BIY3WPZjXH"><strong data-page-node-id="3RDquwQ2HJjzJmhGWLOtuO">证据可溯源：</strong>每一项结论都附带原文定位——点击即可跳转到图纸 / 说明书对应页面，并以高亮框精准锚定到具体数值或图形（如说明书 P14 的 <span style="font-family:var(--mono);font-size:12.5px;" data-page-node-id="BJ2QcZHFgat57WUjqIuTpY">97,200 kg/post</span>），审查人员不再"逐页找依据"。</li>
+        <li data-page-node-id="KoQaAJvbNEdqk7a16vk4YY"><strong data-page-node-id="leVvuGCChxzgkV6grNTeUB">过程透明可控：</strong>审查进度实时推送（逐项完成即刷新）；支持按审查域 / 结论筛选，支持单项重跑，可导出 Markdown 审查报告归档。</li>
+        <li data-page-node-id="jz0xAOrBV7BtacNbJZdbj2"><strong data-page-node-id="m1UFoATqq94NNWJKkJCLWl">输入贴近真实业务：</strong>接收客户输入（技术要求、常规修改原因等）作为审查标准的组成部分，与"审图标准是前置输入"的业务共识一致。</li>
+        <li data-page-node-id="AqGtOhfwLI4AAioD38ZVBl"><strong data-page-node-id="1QbGCp51ODGCe3yNnE2euI">运行高效：</strong>40 项规则全量审查可在分钟级完成，工程师只需聚焦系统标记的例外项。</li>
+      </ul>
+    </div>
+
+    <!-- 2.2 MOI -->
+    <div class="sol-block" data-page-node-id="K9CkAxZDdsfRBy8XXOGhf9">
+      <h3 data-page-node-id="tT37KDecnG8dEYudjPP3Cb"><span class="dot" style="background:var(--future);" data-page-node-id="gnLP0G0sRcj5mbHOwNl0od"></span>MOI 平台能力：开箱即用的 Data 处理 × Coding Agent，共同打造智能应用</h3>
+      <p data-page-node-id="RZI1O9iv30F53pjceY9ofF">演示系统验证的是"场景与工作形态"；生产化落地由 <span class="kw" data-page-node-id="eQL0whuDGoMUBccnqFD2oh">MOI</span> 平台承接。MOI 提供两大类开箱即用的能力，二者组合正是本方案从"演示"走向"生产"的关键：</p>
+
+      <div class="cap-grid" data-page-node-id="iBuyvSEeB8El3KHO8BmoCF">
+        <div class="cap" data-page-node-id="irdWJz8CX7oFJlX6Ax8dp4">
+          <h4 data-page-node-id="wuPwZJHLw0A8r9iHvRX2N7">能力一：开箱即用的数据处理（Data）</h4>
+          <p data-page-node-id="u267MJriGhe2nAc8EyhMoA">MOI 内置企业级数据底座：数据目录（Catalog）统一管理数据资产与知识库，工作流引擎（Workflow）编排数据处理管道，并提供 CAD 数据处理组件。<strong data-page-node-id="38F8KRcvdZKaVGe4jL6BHF">在本场景中，将用于把 SolidWorks 源文件（含装配关系、零件属性、几何信息）直接转换为结构化 JSON 数据</strong>——让厚度、装配接触关系、BOM 等审查依据从源头自动流入，而不是人工预提取。</p>
+        </div>
+        <div class="cap" data-page-node-id="WRnzUCKpXRI1GEMuvEioTE">
+          <h4 data-page-node-id="tuTSB2iancMY9DGxiYMsgN">能力二：Coding Agent（代码智能体）</h4>
+          <p data-page-node-id="ucL9AUd9KML01ScGxTbPCB">MOI 提供 Coding Agent 能力与沙箱化代码执行环境（Agent Sandbox），可依据审查规范<strong data-page-node-id="XgBpCZcIAXg11if2aaxlqi">自动生成并执行比对 / 判定代码</strong>，在隔离沙箱中安全运行、结果可验证。相比"预置 40 条固定规则"和"VLM 视觉猜测"，Coding Agent 能把企业经验沉淀为可执行、可版本化、可持续修正的判定逻辑。</p>
+        </div>
+      </div>
+
+      <p style="margin-top:14px;" data-page-node-id="Z7wbE6g33rxVsDrN0EDJJO">两者联合的价值在于形成一条完整链路：<strong data-page-node-id="4SBhPsrW9jn9mWe7a6BLN4">MOI Data 负责把工程源头数据"接进来、算清楚"，Coding Agent 负责把审查规则"写出来、跑起来"</strong>——这正是 MOI"开箱即用的数据处理能力与 Coding Agent 联合，共同打造智能应用"的定位在审图场景中的具体呈现。</p>
+    </div>
+
+    <!-- 2.3 boundary -->
+    <div class="sol-block" data-page-node-id="dqeKWnhJpMyQJ0ESqLt0hI">
+      <h3 data-page-node-id="BsTEMOOITLGZc2blscUCwk"><span class="dot" style="background:var(--ink-3);" data-page-node-id="aDL6nuFMZCEFud2pSbbB24"></span>边界说明：当前演示 × 未来 MOI 落地，一层一层接上来</h3>
+      <p data-page-node-id="toORA1MYSIkOYuRf0dT2Gu">为确保沟通透明，我们主动划清演示系统与 MOI 平台的边界：<strong data-page-node-id="ZEZi0Jm20N4X7CdfHbBD1m">当前演示中的数据处理与智能判定环节为演示效果而构建，与 MOI 暂无直接关系</strong>；生产化阶段将按下列对应关系逐环节接入 MOI 真实能力。</p>
+
+      <table class="boundary" data-page-node-id="ghPzM5i0cul2X0snmGEQst">
+        <thead data-page-node-id="PBuqS4YofkG7kpitFnDPJ3">
+          <tr data-page-node-id="49IWFQvMJMBFaeYkBYlGpz">
+            <th style="width:15%;" data-page-node-id="BjxbZdCZsB6NabUXU48OX7">环节</th>
+            <th style="width:42%;" data-page-node-id="L20KBHisLojolkVL8iBhzL">当前演示（Demo）</th>
+            <th data-page-node-id="JAaEBakGpN3Ka5BgSIMqBm">未来生产化（MOI 能力落地）</th>
+          </tr>
+        </thead>
+        <tbody data-page-node-id="9pg0NiExAMo1B5CJfzFt46">
+          <tr data-page-node-id="AgZtVMBe4QQKYDZeY1yQS4">
+            <td class="env" data-page-node-id="sWA8cAD9aeHVnHlsB4k3Q1">工程数据处理</td>
+            <td class="demo-cell" data-page-node-id="fSLTloEdGZueJ4x4CARHaM"><span class="pill demo" data-page-node-id="eDQKCZvpdotfKwYlcYYwNe">演示效果</span>使用预先提取好的结构化样例数据（零件属性 JSON、空间关系 JSON）+ 图纸 / 说明书文件，验证审查逻辑与工作形态。</td>
+            <td class="moi-cell" data-page-node-id="ivWgEFCoClHewcQx1uEqn1"><span class="pill moi" data-page-node-id="LSiZuca4QQjHi7j7GhsJfA">MOI Data</span>由 MOI 数据处理能力<strong data-page-node-id="zWLF6wHbfy8HIdwkEMZ3rn">直连 SolidWorks 源文件自动转换为 JSON</strong>（含装配接触关系、零件属性、几何信息），数据链路从源头打通、随设计更新自动同步。</td>
+          </tr>
+          <tr data-page-node-id="CboEQ4bUmqf5F61HTqZqGC">
+            <td class="env" data-page-node-id="IakT7iSFledkwJIilNCzYh">规则比对判定</td>
+            <td class="demo-cell" data-page-node-id="cY4DtX0e9rKJ0UIahOEZ8T"><span class="pill demo" data-page-node-id="7GaGMV1HpFq3xhPmDciFIn">演示效果</span>基于预置的 40 条审查规则（规则引擎）执行确定性比对，规则修改需开发介入。</td>
+            <td class="moi-cell" data-page-node-id="1xUhogOFLvQCj8CvBWchqD"><span class="pill moi" data-page-node-id="L4O5AHbM1RjkMWiXF5pvv3">Coding Agent</span>由 Coding Agent 依据审查规范与企业经验<strong data-page-node-id="gMwtKVx5nljEnhdH5DIgqE">自动生成并执行比对代码</strong>，替代预置规则：规则可增量演进、可版本化管理，特殊条款（如特定客户要求）可快速纳入。</td>
+          </tr>
+          <tr data-page-node-id="Moc2eaorKbZu0giH2LtI0D">
+            <td class="env" data-page-node-id="40uUvyiHGjrdwSS5Df68DF">图形 / 一致性判定</td>
+            <td class="demo-cell" data-page-node-id="7Hc80Bwj7AumlFbzjVeuLI"><span class="pill demo" data-page-node-id="VDrzoSDZCMX3pftxAUqcYC">演示效果</span>对商标图、图形一致性等项目采用 VLM 视觉语言模型判定，并如实标注其在复杂图形上的识别局限。</td>
+            <td class="moi-cell" data-page-node-id="DlwyBM03KuSXW86B9VqLgD"><span class="pill moi" data-page-node-id="DW2eIEWRiMzginAGHhiMjq">Coding Agent</span>基于 MOI 转换出的结构化空间数据，以<strong data-page-node-id="fBCGglgxIuS9bHEHD5nmMT">确定性计算替代视觉猜测</strong>（如波形数量、附件排布、间隙与接触关系判定），大幅降低漏检与误判。</td>
+          </tr>
+          <tr data-page-node-id="W0uFeW6aDzhBayG387QwcF">
+            <td class="env" data-page-node-id="6L48VjhK9Fx0AHKz0FuHQS">部署与集成</td>
+            <td class="demo-cell" data-page-node-id="W4ABumvTOFgp53l9mrG9cv"><span class="pill demo" data-page-node-id="6YwGpf8pJC4aC0ucqo1j4W">演示环境</span>本地单机运行（浏览器工作台），用于客户演示与验收标准对齐。</td>
+            <td class="moi-cell" data-page-node-id="c4LaHeCXG2Q8HWBXn0WGus"><span class="pill moi" data-page-node-id="T5i8Q7TJBG0cm8BlTXhzQ3">MOI 平台</span>MOI 支持企业私有化部署（Kubernetes、GitOps 交付、SSO 单点登录、多租户隔离），后续可按工程师习惯嵌入 SolidWorks / 文档工具侧边栏，实现"就地触发审图"。</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="roadmap" data-page-node-id="B6Dodn8WQybGSbE6BrZxQ4">
+        <div class="phase now" data-page-node-id="YvEqIlyprwpsCCpxpjOWyG">
+          <span class="ph-tag" data-page-node-id="0hYfsdSP8qdJHSPxNtHFIt">PHASE 1 · 现在</span>
+          <h4 data-page-node-id="8T6OPbdV20VsRNZc8kkKRE">演示验证</h4>
+          <p data-page-node-id="GJiVckzcHU6jne9jGxfuku">以真实图纸数据运行演示系统，对齐四项检查目标的判定口径、证据形态与验收标准。</p>
+        </div>
+        <div class="phase next" data-page-node-id="F7WKwKO6kkdWmxS1ADQIM5">
+          <span class="ph-tag" data-page-node-id="u65kyz465Ip0YaJm9qUPNm">PHASE 2 · 下一步</span>
+          <h4 data-page-node-id="3wiBgBnrHTjLdrg2OAdEja">接入 MOI Data</h4>
+          <p data-page-node-id="uA6aKV16zNaqA2y4XSboKH">利用 MOI 数据处理能力直连 SolidWorks 源文件 → 自动转换 JSON，替换演示用预提取数据，打通源头数据链路。</p>
+        </div>
+        <div class="phase" data-page-node-id="4UxJ0PwflJ6rFEghAVPCZQ">
+          <span class="ph-tag" data-page-node-id="D3IkEVRCvmbX2ACsqyynWr">PHASE 3 · 生产化</span>
+          <h4 data-page-node-id="V3BmWPt4wwSTSqvDPZU6FC">Coding Agent 全面接管</h4>
+          <p data-page-node-id="B6OfX6rPJuYdHlYREuG1Xz">Coding Agent 替代预置规则比对与 VLM 视觉判定，审查逻辑沉淀为企业可演进的代码资产，随经验库持续迭代。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 03 价值 ================= -->
+  <div class="sec" id="value" data-page-node-id="sMnwnjPUqUBLGBAAVV1dzS">
+    <div class="sec-head" data-page-node-id="4mzZufT9fsTvddHYrCyTm4"><span class="sec-num" data-page-node-id="7cH3ncf6md0DRGN93ySxkG">03</span><h2 data-page-node-id="fGgpqrt9RySDxB9iShcEni">价值：落地后带来的业务与效率收益</h2></div>
+    <p class="sec-intro" data-page-node-id="kvGAqFb0pqZHZHaRK4rFil">方案的价值不止于"省时间"——它同时改变审查质量的确定性、经验资产的沉淀方式，以及人机协作的分工边界。</p>
+
+    <div class="val-grid" data-page-node-id="x3TaboB7DZnFfr4HWEvNYM">
+      <div class="val" data-page-node-id="xB9AH3Sn496k3pwFaSEMAQ">
+        <div class="v-ico" data-page-node-id="LMnwAHFFRmsNxynNcpT5zY">⏱</div>
+        <h3 data-page-node-id="2wQRSscHLgVooOI3vFnPVB">效率收益：审查前置化，工程师只处理例外</h3>
+        <p data-page-node-id="yfSR5wSkji7IqIBnhCH4NX">40 项规则全量审查由系统在分钟级完成，替代人工逐项对照；工程师从"逐页找错"转变为"确认系统标记的例外项"。配合证据一键定位，单条问题的核查时间从"翻遍多份材料"缩短为"点击直达原文"。</p>
+        <div class="metric-row" data-page-node-id="FOvb8ryw0qyObyb11FGiSh">
+          <div class="metric" data-page-node-id="HeCcakOSrr2BlCpCbqVwvx"><b data-page-node-id="Ala56noidTD8T9q3pEF2y1">分钟级</b><span data-page-node-id="tU5nSO2HAnQoGFGhq5zHgP">40 项全量审查</span></div>
+          <div class="metric" data-page-node-id="9G46vVX2oJADyyOxawMJDv"><b data-page-node-id="thOU5EQDHhXzLUytAX7sfc">1 次点击</b><span data-page-node-id="WHGiABbEGarYr8fVPZyZDE">证据定位到页、到值</span></div>
+        </div>
+      </div>
+
+      <div class="val" data-page-node-id="Glb4QnxUZiQQT9FB6zw9Ol">
+        <div class="v-ico" data-page-node-id="0wD3kFzN9zbCD5LRJJ6aPp">🎯</div>
+        <h3 data-page-node-id="dyZzthq4Qqbvv09VdmObt4">质量收益：漏标、错标、不一致，逐条可捕获、可追溯</h3>
+        <p data-page-node-id="llQ68Zaq2sWubCsZRMY2hP">"该标的标了没"由数据判定兜底：厚度直读源属性比对、三处数值互核（含载荷公式换算）、装配接触关系驱动的焊接 / 打胶检查。每项结论附带原文证据与高亮锚点，审查结果<strong data-page-node-id="5e2LyiGXcRCdUIpHvaP6i4">可审计、可复现</strong>，不再依赖"谁看的图"。</p>
+      </div>
+
+      <div class="val" data-page-node-id="uC8J41XlQtCrsVEJrms09w">
+        <div class="v-ico" data-page-node-id="YWuf705NmJ4DPH4HToJruc">📚</div>
+        <h3 data-page-node-id="56CTy6046M2ZvaBJbiF6eK">资产收益：审图经验从"老师傅的脑子"沉淀为企业代码资产</h3>
+        <p data-page-node-id="1iKquwSQh5VvxYRwgSP1Pl">接入 MOI 后，企业规范、客户特殊条款与经验库条目由 Coding Agent 转化为可执行的判定逻辑——规则修一次、全局生效，且随版本管理持续演进。人员流动不再带走审查经验，新客户标准可快速纳入。</p>
+      </div>
+
+      <div class="val" data-page-node-id="HKKZDeGffZP8bK4fvbBHS3">
+        <div class="v-ico" data-page-node-id="zHESlRk3IwRNX7nKKaaZHV">🤝</div>
+        <h3 data-page-node-id="rv32Gx5MCFohqmTxX7wGJn">协作收益：诚实的边界，清晰的分工</h3>
+        <p data-page-node-id="PKMyRD73NGlupewbSByfJy">方案坚持分层判定原则：<strong data-page-node-id="pWrYBbwzaCp57e0r0NtKAp">有属性、有规则的问题走确定性数据比对；模糊性问题交由 AI / Agent 判定并标注置信度</strong>；无法自动判定的如实标记"需人工复核"。这与客户"区分 AI 比对与常规数据提取、明确能做与不能做"的验收要求完全一致——好用的前提是值得信任。</p>
+      </div>
+
+      <div class="val wide" data-page-node-id="NcDF84vBH29lRvhja9NzpD">
+        <div class="v-ico" data-page-node-id="puIEDAejOHnuQU0i99NPs9">🏗</div>
+        <h3 data-page-node-id="Bpz2PfaIXwBWpdrtoKEFjx">长期收益：演示不是终点，而是一条可执行的落地路径</h3>
+        <p data-page-node-id="n40BFCl7BIlUqFvyn9GZDw">演示系统已验证审查口径与工作形态；MOI 的数据处理能力解决"数据从哪来"，Coding Agent 解决"规则如何演进"。三者叠加后，客户获得的不只是单点工具，而是一套<strong data-page-node-id="Ce0cCYEr0GO8tRlmdqQHDw">可私有化部署、可持续生长的智能审图应用底座</strong>——从图纸审查出发，后续可延伸至出图规范化、工艺卡审核等同源场景，用同一套"Data + Coding Agent"范式持续复制。</p>
+        <div class="note" data-page-node-id="o0HLZPk4FTHdzJX2krCQ3t"><b data-page-node-id="dVEBwkLfqQSQKlPHYAc054">演示边界声明：</b>本文所述演示系统中的数据处理与智能判定环节为演示效果，与 MOI 平台暂无直接关系；MOI Data（SolidWorks → JSON 数据转换）与 Coding Agent（替代规则比对与 VLM 判定）为生产化阶段的既定接入计划，对应关系与演进路线见上文"边界说明"。</div>
+      </div>
+    </div>
+  </div>
+
+  <footer data-page-node-id="DSfxxFRXTAravRDGyl7qjb">
+    智能审图 · 客户场景介绍文案 ｜ 痛点 / 方案 / 价值 三维度 ｜ 演示与 MOI 能力边界已在文中明确标注 ｜ 2026-09
+  </footer>
+</div>
+
+</body>
+</html>

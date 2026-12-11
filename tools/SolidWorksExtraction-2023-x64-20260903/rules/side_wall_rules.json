@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "1.0",
+  "ruleSetId": "20GP_SIDE_WALL_PROCESS_2026_08",
+  "scope": {
+    "drawingNumber": "000A22G1S",
+    "drawingVersion": "21A-00",
+    "containerType": "20GP",
+    "description": "Side-wall panel, top-rail and vent process candidate coverage"
+  },
+  "processAnalysis": {
+    "strategy": "rules-bounded-candidates",
+    "maxCandidatePairs": 300,
+    "requiresMetalPair": false,
+    "mechanicalFastenerExclusionPathContains": ["铆钉", "RIVET"],
+    "candidateGroups": [
+      {
+        "id": "SIDE-WELD-PANELS-TO-TOP-RAIL",
+        "process": "WELD",
+        "componentAPathContains": ["S010101_四波板", "S010102_四波板", "S030101_有孔四波板"],
+        "componentBPathContains": ["S040101_顶侧梁"],
+        "maxPairs": 120
+      },
+      {
+        "id": "SIDE-WELD-PANEL-JOINTS",
+        "process": "WELD",
+        "componentAPathContains": ["S010101_四波板", "S010102_四波板", "S030101_有孔四波板"],
+        "componentBPathContains": ["S010101_四波板", "S010102_四波板", "S030101_有孔四波板"],
+        "maxPairs": 120
+      },
+      {
+        "id": "SIDE-SEAL-VENT-PERIMETER",
+        "process": "SEALING",
+        "componentAPathContains": ["S050001_通风器"],
+        "componentBPathContains": ["S030101_有孔四波板"],
+        "maxPairs": 40
+      },
+      {
+        "id": "SIDE-SEAL-TOP-PERIMETER",
+        "process": "SEALING",
+        "componentAPathContains": ["S010101_四波板", "S010102_四波板", "S030101_有孔四波板"],
+        "componentBPathContains": ["S040101_顶侧梁"],
+        "maxPairs": 120
+      }
+    ]
+  }
+}

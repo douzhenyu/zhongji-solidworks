@@ -1,0 +1,123 @@
+{
+  "scope": {
+    "drawingNumber": "000A22G1E",
+    "drawingVersion": "21A-00",
+    "containerType": "20GP",
+    "description": "20GP door/rear-end assembly drawing-wide structural and process candidates"
+  },
+  "processAnalysis": {
+    "strategy": "rules-bounded-candidates",
+    "maxCandidatePairs": 5000,
+    "requiresMetalPair": true,
+    "mechanicalFastenerExclusionPathContains": [
+      "螺栓",
+      "螺钉",
+      "螺母",
+      "垫圈",
+      "铆钉",
+      "BOLT",
+      "SCREW",
+      "NUT",
+      "WASHER",
+      "RIVET"
+    ],
+    "candidateGroups": [
+      {
+        "id": "DOOR-WELD-ALL-BOM-STRUCTURE",
+        "process": "WELD",
+        "componentAPathContains": [
+          "E010101_后角柱",
+          "E011001_后角柱",
+          "E020001_门端拉筋",
+          "E030001_内角柱",
+          "E040101_门柱角封板",
+          "E050101_门柱角封板",
+          "E060101_门楣板",
+          "E070101_后顶加强板",
+          "E071001_后顶加强板",
+          "E080101_门楣加强板",
+          "E090101_门楣",
+          "E160101_门板",
+          "E170101_门横梁",
+          "E181201_门槛",
+          "E190101_门槛加强板",
+          "E200008_门铰链",
+          "E230001_门耳朵",
+          "E240101_门竖梁",
+          "E250101_门竖梁封板",
+          "E260101_门搭扣",
+          "E290101_门柱封板",
+          "E410102_门端防撞加强板",
+          "J010001_角件",
+          "J010101",
+          "J010201",
+          "J010301",
+          "J010401"
+        ],
+        "componentBPathContains": [
+          "E010101_后角柱",
+          "E011001_后角柱",
+          "E020001_门端拉筋",
+          "E030001_内角柱",
+          "E040101_门柱角封板",
+          "E050101_门柱角封板",
+          "E060101_门楣板",
+          "E070101_后顶加强板",
+          "E071001_后顶加强板",
+          "E080101_门楣加强板",
+          "E090101_门楣",
+          "E160101_门板",
+          "E170101_门横梁",
+          "E181201_门槛",
+          "E190101_门槛加强板",
+          "E200008_门铰链",
+          "E230001_门耳朵",
+          "E240101_门竖梁",
+          "E250101_门竖梁封板",
+          "E260101_门搭扣",
+          "E290101_门柱封板",
+          "E410102_门端防撞加强板",
+          "J010001_角件",
+          "J010101",
+          "J010201",
+          "J010301",
+          "J010401"
+        ],
+        "maxPairs": 4500
+      },
+      {
+        "id": "DOOR-SEAL-HINGE-AND-SHIM",
+        "process": "SEAL",
+        "componentAPathContains": [
+          "E200008_门铰链",
+          "E230001_门耳朵"
+        ],
+        "componentBPathContains": [
+          "E010101_后角柱",
+          "E011001_后角柱",
+          "E150001_锁牌胶垫",
+          "E380001_大托架胶垫",
+          "E380002_大托架胶垫",
+          "E380003_大托架胶垫",
+          "E380004_大托架胶垫",
+          "E380005_大托架胶垫"
+        ],
+        "maxPairs": 300
+      },
+      {
+        "id": "DOOR-SEAL-GASKET-PERIMETER",
+        "process": "SEAL",
+        "componentAPathContains": [
+          "E100007_门封胶条"
+        ],
+        "componentBPathContains": [
+          "E110001_门封压条",
+          "E120004_门封压条",
+          "E170101_门横梁",
+          "E240101_门竖梁"
+        ],
+        "maxPairs": 200
+      }
+    ]
+  }
+}

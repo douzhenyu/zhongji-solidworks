@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1.0",
+  "ruleSetId": "20GP_FRONT_END_PROCESS_2026_08",
+  "scope": {
+    "drawingNumber": "000A22G1F",
+    "drawingVersion": "21A-00",
+    "containerType": "20GP",
+    "description": "Front-end weld and sealing candidate coverage derived from drawing annotations"
+  },
+  "processAnalysis": {
+    "strategy": "rules-bounded-candidates",
+    "maxCandidatePairs": 900,
+    "requiresMetalPair": false,
+    "mechanicalFastenerExclusionPathContains": ["螺栓", "螺钉", "螺母", "垫圈", "铆钉", "BOLT", "SCREW", "NUT", "WASHER", "RIVET"],
+    "candidateGroups": [
+      {
+        "id": "FRONT-WELD-STRUCTURAL-MEMBERS",
+        "process": "WELD",
+        "componentAPathContains": ["F010201_前顶加强板", "F050201_前角柱", "F052001_前角柱", "F060002_前端拉筋", "F080101_前墙板", "F140401_20前端下梁", "F150101_前端下梁加强板", "F200201_前端楣板梁", "F210101_前底角封板", "F210102_前底角封板", "F290101_防撞板", "J010"],
+        "componentBPathContains": ["F010201_前顶加强板", "F050201_前角柱", "F052001_前角柱", "F060002_前端拉筋", "F080101_前墙板", "F140401_20前端下梁", "F150101_前端下梁加强板", "F200201_前端楣板梁", "F210101_前底角封板", "F210102_前底角封板", "F290101_防撞板", "J010"],
+        "maxPairs": 700
+      },
+      {
+        "id": "FRONT-SEAL-UPPER-PERIMETER",
+        "process": "SEALING",
+        "componentAPathContains": ["F200201_前端楣板梁", "F080101_前墙板"],
+        "componentBPathContains": ["F010201_前顶加强板", "F050201_前角柱", "F052001_前角柱", "J010201", "J010401"],
+        "maxPairs": 100
+      },
+      {
+        "id": "FRONT-SEAL-LOWER-SUPPORT",
+        "process": "SEALING",
+        "componentAPathContains": ["F240102_前端地板支撑", "F241002_前端地板支撑"],
+        "componentBPathContains": ["F140401_20前端下梁", "F050201_前角柱", "F052001_前角柱"],
+        "maxPairs": 100
+      }
+    ]
+  }
+}

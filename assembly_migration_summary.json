@@ -1,0 +1,1606 @@
+{
+  "status": "approved",
+  "parserVersion": "1.1.3",
+  "sourceBundleJobId": "d2fa597442104d5a9f0a124fb7dae43e",
+  "drawings": {
+    "000A22G1B": {
+      "apiCounts": {
+        "legacy": {
+          "sheets": 1,
+          "views": 9,
+          "properties": 64,
+          "referencedComponents": 2480,
+          "notes": 58,
+          "weldSymbols": 20,
+          "dimensions": 79,
+          "tables": 1,
+          "annotations": 165
+        },
+        "unified": {
+          "sheets": 1,
+          "views": 9,
+          "properties": 64,
+          "referencedComponents": 2480,
+          "notes": 58,
+          "weldSymbols": 20,
+          "dimensions": 79,
+          "tables": 1,
+          "annotations": 165
+        }
+      },
+      "sourceHashMatch": true,
+      "components": {
+        "old": 310,
+        "new": 310,
+        "matched": 310,
+        "matrixError": {
+          "samples": 310,
+          "mean": 2.1465804044667846e-17,
+          "median": 0.0,
+          "max": 4.440892098500626e-16
+        },
+        "materialDifferences": [],
+        "thicknessDifferences": []
+      },
+      "mates": {
+        "legacy": 21,
+        "unified": 24,
+        "matched": 21,
+        "endpointPositionErrorMm": {
+          "samples": 46,
+          "mean": 1.8855689956269643e-17,
+          "median": 0.0,
+          "max": 8.673617379884035e-16
+        },
+        "legacyOnlyCount": 0,
+        "unifiedOnlyCount": 3
+      },
+      "pairs": {
+        "legacy": 190,
+        "unified": 190,
+        "matched": 190,
+        "legacyCoverage": 1.0,
+        "classification": {
+          "adjacent": {
+            "samples": 190,
+            "agreement": 0.43157894736842106,
+            "knownSamples": 82,
+            "knownAgreement": 1.0,
+            "transitions": {
+              "False->None": 108,
+              "True->True": 82
+            }
+          },
+          "touching": {
+            "samples": 190,
+            "agreement": 0.4105263157894737,
+            "knownSamples": 82,
+            "knownAgreement": 0.9512195121951219,
+            "transitions": {
+              "False->None": 108,
+              "True->False": 4,
+              "True->True": 78
+            }
+          },
+          "interfering": {
+            "samples": 190,
+            "agreement": 0.4105263157894737,
+            "knownSamples": 82,
+            "knownAgreement": 0.9512195121951219,
+            "transitions": {
+              "False->False": 78,
+              "False->None": 108,
+              "False->True": 4
+            }
+          }
+        },
+        "minimumDistanceErrorMm": {
+          "samples": 82,
+          "mean": 6.499308565260196e-14,
+          "median": 0.0,
+          "max": 1.7764415406755883e-12
+        },
+        "distanceStatuses": {
+          "OK": 82,
+          "BROAD_PHASE_ONLY": 108
+        },
+        "seamCountError": {
+          "samples": 190,
+          "mean": 2.8421052631578947,
+          "median": 0.0,
+          "max": 10
+        },
+        "seamLengthErrorMm": {
+          "samples": 190,
+          "mean": 763.5525976910537,
+          "median": 0.0,
+          "max": 4834.0
+        },
+        "projectedEndpointErrorMm": {
+          "samples": 2784,
+          "mean": 9.242777444084324e-14,
+          "median": 6.355287432313019e-14,
+          "max": 4.973926031333727e-13
+        },
+        "knownAgreement": {
+          "adjacent": 1.0,
+          "touching": 0.9512195121951219,
+          "interfering": 0.9512195121951219
+        },
+        "approximateStepBoundsWarningCount": 0
+      },
+      "spatialStrategies": {
+        "legacy": "rules-bounded-candidates",
+        "unified": "rules-bounded-candidates"
+      },
+      "highlightOffsetsPt": {
+        "samples": 158,
+        "mean": 0.0016401198173022554,
+        "median": 0.0,
+        "max": 0.2591389311331024
+      }
+    },
+    "000A22G1E": {
+      "apiCounts": {
+        "legacy": {
+          "sheets": 1,
+          "views": 8,
+          "properties": 62,
+          "referencedComponents": 11816,
+          "notes": 82,
+          "weldSymbols": 37,
+          "dimensions": 113,
+          "tables": 1,
+          "annotations": 273
+        },
+        "unified": {
+          "sheets": 1,
+          "views": 8,
+          "properties": 62,
+          "referencedComponents": 11816,
+          "notes": 82,
+          "weldSymbols": 37,
+          "dimensions": 113,
+          "tables": 1,
+          "annotations": 273
+        }
+      },
+      "sourceHashMatch": true,
+      "components": {
+        "old": 1688,
+        "new": 1688,
+        "matched": 1688,
+        "matrixError": {
+          "samples": 1688,
+          "mean": 1.1298311549104868e-17,
+          "median": 0.0,
+          "max": 8.881784197001252e-16
+        },
+        "materialDifferences": [],
+        "thicknessDifferences": []
+      },
+      "mates": {
+        "legacy": 104,
+        "unified": 199,
+        "matched": 100,
+        "endpointPositionErrorMm": {
+          "samples": 206,
+          "mean": 2.045210012169019e-12,
+          "median": 0.0,
+          "max": 3.2443168588587783e-11
+        },
+        "legacyOnlyCount": 4,
+        "unifiedOnlyCount": 99
+      },
+      "pairs": {
+        "legacy": 3306,
+        "unified": 3274,
+        "matched": 3274,
+        "legacyCoverage": 0.9903206291591047,
+        "classification": {
+          "adjacent": {
+            "samples": 3274,
+            "agreement": 0.08155161881490532,
+            "knownSamples": 267,
+            "knownAgreement": 1.0,
+            "transitions": {
+              "False->False": 108,
+              "False->None": 3007,
+              "True->True": 159
+            }
+          },
+          "touching": {
+            "samples": 3274,
+            "agreement": 0.07361026267562615,
+            "knownSamples": 267,
+            "knownAgreement": 0.9026217228464419,
+            "transitions": {
+              "False->False": 134,
+              "False->None": 3007,
+              "True->False": 26,
+              "True->True": 107
+            }
+          },
+          "interfering": {
+            "samples": 3274,
+            "agreement": 0.07361026267562615,
+            "knownSamples": 267,
+            "knownAgreement": 0.9026217228464419,
+            "transitions": {
+              "False->False": 241,
+              "False->None": 3007,
+              "False->True": 26
+            }
+          }
+        },
+        "minimumDistanceErrorMm": {
+          "samples": 267,
+          "mean": 2.5385649614741794e-12,
+          "median": 1.8118839761882555e-13,
+          "max": 8.43769498715119e-11
+        },
+        "distanceStatuses": {
+          "BROAD_PHASE_ONLY": 3007,
+          "OK": 267
+        },
+        "seamCountError": {
+          "samples": 3274,
+          "mean": 0.5784972510690287,
+          "median": 0.0,
+          "max": 80
+        },
+        "seamLengthErrorMm": {
+          "samples": 3274,
+          "mean": 60.867748683935766,
+          "median": 0.0,
+          "max": 20444.73497632532
+        },
+        "projectedEndpointErrorMm": {
+          "samples": 9240,
+          "mean": 1.3785824606593764e-13,
+          "median": 8.987733679556355e-14,
+          "max": 1.92490538446994e-12
+        },
+        "knownAgreement": {
+          "adjacent": 1.0,
+          "touching": 0.9026217228464419,
+          "interfering": 0.9026217228464419
+        },
+        "approximateStepBoundsWarningCount": 0
+      },
+      "spatialStrategies": {
+        "legacy": "rules-bounded-candidates",
+        "unified": "rules-bounded-candidates"
+      },
+      "highlightOffsetsPt": {
+        "samples": 226,
+        "mean": 0.18241273724579435,
+        "median": 0.0,
+        "max": 7.275049167796411
+      }
+    },
+    "000A22G1F": {
+      "apiCounts": {
+        "legacy": {
+          "sheets": 1,
+          "views": 6,
+          "properties": 64,
+          "referencedComponents": 175,
+          "notes": 51,
+          "weldSymbols": 17,
+          "dimensions": 67,
+          "tables": 1,
+          "annotations": 160
+        },
+        "unified": {
+          "sheets": 1,
+          "views": 6,
+          "properties": 64,
+          "referencedComponents": 175,
+          "notes": 51,
+          "weldSymbols": 17,
+          "dimensions": 67,
+          "tables": 1,
+          "annotations": 160
+        }
+      },
+      "sourceHashMatch": true,
+      "components": {
+        "old": 35,
+        "new": 35,
+        "matched": 35,
+        "matrixError": {
+          "samples": 35,
+          "mean": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "materialDifferences": [],
+        "thicknessDifferences": []
+      },
+      "mates": {
+        "legacy": 33,
+        "unified": 33,
+        "matched": 33,
+        "endpointPositionErrorMm": {
+          "samples": 66,
+          "mean": 3.330331544346586e-14,
+          "median": 0.0,
+          "max": 9.992009339208553e-13
+        },
+        "legacyOnlyCount": 0,
+        "unifiedOnlyCount": 0
+      },
+      "pairs": {
+        "legacy": 0,
+        "unified": 357,
+        "matched": 0,
+        "legacyCoverage": null,
+        "classification": {
+          "adjacent": {
+            "samples": 0,
+            "agreement": null,
+            "knownSamples": 0,
+            "knownAgreement": null,
+            "transitions": {}
+          },
+          "touching": {
+            "samples": 0,
+            "agreement": null,
+            "knownSamples": 0,
+            "knownAgreement": null,
+            "transitions": {}
+          },
+          "interfering": {
+            "samples": 0,
+            "agreement": null,
+            "knownSamples": 0,
+            "knownAgreement": null,
+            "transitions": {}
+          }
+        },
+        "minimumDistanceErrorMm": {
+          "samples": 0,
+          "mean": null,
+          "median": null,
+          "max": null
+        },
+        "distanceStatuses": {
+          "BROAD_PHASE_ONLY": 305,
+          "OK": 52
+        },
+        "seamCountError": {
+          "samples": 0,
+          "mean": null,
+          "median": null,
+          "max": null
+        },
+        "seamLengthErrorMm": {
+          "samples": 0,
+          "mean": null,
+          "median": null,
+          "max": null
+        },
+        "projectedEndpointErrorMm": {
+          "samples": 0,
+          "mean": null,
+          "median": null,
+          "max": null
+        },
+        "knownAgreement": {
+          "adjacent": null,
+          "touching": null,
+          "interfering": null
+        },
+        "approximateStepBoundsWarningCount": 0
+      },
+      "spatialStrategies": {
+        "legacy": "rules-bounded-inventory-only",
+        "unified": "rules-bounded-candidates"
+      },
+      "highlightOffsetsPt": {
+        "samples": 136,
+        "mean": 7.894363743150813e-15,
+        "median": 0.0,
+        "max": 1.5735444443506157e-13
+      }
+    },
+    "000A22G1G": {
+      "apiCounts": {
+        "legacy": {
+          "sheets": 1,
+          "views": 9,
+          "properties": 64,
+          "referencedComponents": 16712,
+          "notes": 51,
+          "weldSymbols": 12,
+          "dimensions": 160,
+          "tables": 3,
+          "annotations": 231
+        },
+        "unified": {
+          "sheets": 1,
+          "views": 9,
+          "properties": 64,
+          "referencedComponents": 16712,
+          "notes": 51,
+          "weldSymbols": 12,
+          "dimensions": 159,
+          "tables": 3,
+          "annotations": 231
+        }
+      },
+      "sourceHashMatch": true,
+      "components": {
+        "old": 2089,
+        "new": 2089,
+        "matched": 2089,
+        "matrixError": {
+          "samples": 2089,
+          "mean": 1.3457601077874645e-17,
+          "median": 0.0,
+          "max": 8.881784197001252e-16
+        },
+        "materialDifferences": [],
+        "thicknessDifferences": []
+      },
+      "mates": {
+        "legacy": 186,
+        "unified": 288,
+        "matched": 182,
+        "endpointPositionErrorMm": {
+          "samples": 374,
+          "mean": 1.4422290590584e-12,
+          "median": 0.0,
+          "max": 4.926223344762611e-11
+        },
+        "legacyOnlyCount": 4,
+        "unifiedOnlyCount": 106
+      },
+      "pairs": {
+        "legacy": 130,
+        "unified": 130,
+        "matched": 130,
+        "legacyCoverage": 1.0,
+        "classification": {
+          "adjacent": {
+            "samples": 130,
+            "agreement": 0.3923076923076923,
+            "knownSamples": 51,
+            "knownAgreement": 1.0,
+            "transitions": {
+              "False->False": 2,
+              "False->None": 79,
+              "True->True": 49
+            }
+          },
+          "touching": {
+            "samples": 130,
+            "agreement": 0.3769230769230769,
+            "knownSamples": 51,
+            "knownAgreement": 0.9607843137254902,
+            "transitions": {
+              "False->False": 3,
+              "False->None": 79,
+              "True->False": 2,
+              "True->True": 46
+            }
+          },
+          "interfering": {
+            "samples": 130,
+            "agreement": 0.3769230769230769,
+            "knownSamples": 51,
+            "knownAgreement": 0.9607843137254902,
+            "transitions": {
+              "False->False": 49,
+              "False->None": 79,
+              "False->True": 2
+            }
+          }
+        },
+        "minimumDistanceErrorMm": {
+          "samples": 51,
+          "mean": 1.0934443152652202e-10,
+          "median": 2.7755575615628914e-13,
+          "max": 5.356332679183658e-10
+        },
+        "distanceStatuses": {
+          "BROAD_PHASE_ONLY": 79,
+          "OK": 51
+        },
+        "seamCountError": {
+          "samples": 130,
+          "mean": 15.307692307692308,
+          "median": 0.0,
+          "max": 100
+        },
+        "seamLengthErrorMm": {
+          "samples": 130,
+          "mean": 700.5077279096789,
+          "median": 0.0,
+          "max": 4813.5
+        },
+        "projectedEndpointErrorMm": {
+          "samples": 17664,
+          "mean": 1.5626291481195494e-13,
+          "median": 7.246142549764705e-14,
+          "max": 4.270190409697316e-12
+        },
+        "knownAgreement": {
+          "adjacent": 1.0,
+          "touching": 0.9607843137254902,
+          "interfering": 0.9607843137254902
+        },
+        "approximateStepBoundsWarningCount": 5
+      },
+      "spatialStrategies": {
+        "legacy": "rules-bounded-candidates",
+        "unified": "rules-bounded-candidates"
+      },
+      "highlightOffsetsPt": {
+        "samples": 225,
+        "mean": 0.012962699597029633,
+        "median": 3.9338611108765394e-14,
+        "max": 2.9166074092996896
+      }
+    },
+    "000A22G1R": {
+      "apiCounts": {
+        "legacy": {
+          "sheets": 1,
+          "views": 2,
+          "properties": 64,
+          "referencedComponents": 6,
+          "notes": 32,
+          "weldSymbols": 1,
+          "dimensions": 4,
+          "tables": 1,
+          "annotations": 38
+        },
+        "unified": {
+          "sheets": 1,
+          "views": 2,
+          "properties": 64,
+          "referencedComponents": 6,
+          "notes": 32,
+          "weldSymbols": 1,
+          "dimensions": 4,
+          "tables": 1,
+          "annotations": 38
+        }
+      },
+      "sourceHashMatch": true,
+      "components": {
+        "old": 6,
+        "new": 6,
+        "matched": 6,
+        "matrixError": {
+          "samples": 6,
+          "mean": 7.401486830834377e-17,
+          "median": 0.0,
+          "max": 4.440892098500626e-16
+        },
+        "materialDifferences": [],
+        "thicknessDifferences": []
+      },
+      "mates": {
+        "legacy": 8,
+        "unified": 8,
+        "matched": 8,
+        "endpointPositionErrorMm": {
+          "samples": 16,
+          "mean": 5.551115123125783e-14,
+          "median": 0.0,
+          "max": 4.440892098500626e-13
+        },
+        "legacyOnlyCount": 0,
+        "unifiedOnlyCount": 0
+      },
+      "pairs": {
+        "legacy": 0,
+        "unified": 10,
+        "matched": 0,
+        "legacyCoverage": null,
+        "classification": {
+          "adjacent": {
+            "samples": 0,
+            "agreement": null,
+            "knownSamples": 0,
+            "knownAgreement": null,
+            "transitions": {}
+          },
+          "touching": {
+            "samples": 0,
+            "agreement": null,
+            "knownSamples": 0,
+            "knownAgreement": null,
+            "transitions": {}
+          },
+          "interfering": {
+            "samples": 0,
+            "agreement": null,
+            "knownSamples": 0,
+            "knownAgreement": null,
+            "transitions": {}
+          }
+        },
+        "minimumDistanceErrorMm": {
+          "samples": 0,
+          "mean": null,
+          "median": null,
+          "max": null
+        },
+        "distanceStatuses": {
+          "OK": 4,
+          "BROAD_PHASE_ONLY": 6
+        },
+        "seamCountError": {
+          "samples": 0,
+          "mean": null,
+          "median": null,
+          "max": null
+        },
+        "seamLengthErrorMm": {
+          "samples": 0,
+          "mean": null,
+          "median": null,
+          "max": null
+        },
+        "projectedEndpointErrorMm": {
+          "samples": 0,
+          "mean": null,
+          "median": null,
+          "max": null
+        },
+        "knownAgreement": {
+          "adjacent": null,
+          "touching": null,
+          "interfering": null
+        },
+        "approximateStepBoundsWarningCount": 5
+      },
+      "spatialStrategies": {
+        "legacy": "rules-bounded-inventory-only",
+        "unified": "rules-bounded-candidates"
+      },
+      "highlightOffsetsPt": {
+        "samples": 38,
+        "mean": 1.2940332601567563e-16,
+        "median": 0.0,
+        "max": 4.917326388595674e-15
+      }
+    },
+    "000A22G1S": {
+      "apiCounts": {
+        "legacy": {
+          "sheets": 1,
+          "views": 6,
+          "properties": 63,
+          "referencedComponents": 185,
+          "notes": 49,
+          "weldSymbols": 2,
+          "dimensions": 38,
+          "tables": 1,
+          "annotations": 115
+        },
+        "unified": {
+          "sheets": 1,
+          "views": 6,
+          "properties": 63,
+          "referencedComponents": 185,
+          "notes": 49,
+          "weldSymbols": 2,
+          "dimensions": 38,
+          "tables": 1,
+          "annotations": 115
+        }
+      },
+      "sourceHashMatch": true,
+      "components": {
+        "old": 37,
+        "new": 37,
+        "matched": 37,
+        "matrixError": {
+          "samples": 37,
+          "mean": 4.950994569274347e-17,
+          "median": 0.0,
+          "max": 3.3306690738754696e-16
+        },
+        "materialDifferences": [],
+        "thicknessDifferences": []
+      },
+      "mates": {
+        "legacy": 26,
+        "unified": 26,
+        "matched": 26,
+        "endpointPositionErrorMm": {
+          "samples": 52,
+          "mean": 2.0611465446560396e-14,
+          "median": 0.0,
+          "max": 1.8830191607682457e-13
+        },
+        "legacyOnlyCount": 0,
+        "unifiedOnlyCount": 0
+      },
+      "pairs": {
+        "legacy": 0,
+        "unified": 69,
+        "matched": 0,
+        "legacyCoverage": null,
+        "classification": {
+          "adjacent": {
+            "samples": 0,
+            "agreement": null,
+            "knownSamples": 0,
+            "knownAgreement": null,
+            "transitions": {}
+          },
+          "touching": {
+            "samples": 0,
+            "agreement": null,
+            "knownSamples": 0,
+            "knownAgreement": null,
+            "transitions": {}
+          },
+          "interfering": {
+            "samples": 0,
+            "agreement": null,
+            "knownSamples": 0,
+            "knownAgreement": null,
+            "transitions": {}
+          }
+        },
+        "minimumDistanceErrorMm": {
+          "samples": 0,
+          "mean": null,
+          "median": null,
+          "max": null
+        },
+        "distanceStatuses": {
+          "OK": 20,
+          "BROAD_PHASE_ONLY": 49
+        },
+        "seamCountError": {
+          "samples": 0,
+          "mean": null,
+          "median": null,
+          "max": null
+        },
+        "seamLengthErrorMm": {
+          "samples": 0,
+          "mean": null,
+          "median": null,
+          "max": null
+        },
+        "projectedEndpointErrorMm": {
+          "samples": 0,
+          "mean": null,
+          "median": null,
+          "max": null
+        },
+        "knownAgreement": {
+          "adjacent": null,
+          "touching": null,
+          "interfering": null
+        },
+        "approximateStepBoundsWarningCount": 0
+      },
+      "spatialStrategies": {
+        "legacy": "rules-bounded-inventory-only",
+        "unified": "rules-bounded-candidates"
+      },
+      "highlightOffsetsPt": {
+        "samples": 90,
+        "mean": 0.004810451679754963,
+        "median": 0.0,
+        "max": 0.4329406511752898
+      }
+    }
+  },
+  "timings": {
+    "unifiedParserMs": 416609,
+    "stepExportMs": 153654,
+    "offlineSpatialMs": {
+      "000A22G1B": 3303,
+      "000A22G1E": 13005,
+      "000A22G1F": 4429,
+      "000A22G1G": 58285,
+      "000A22G1R": 86288,
+      "000A22G1S": 6581
+    },
+    "conversionMs": {
+      "000A22G1B": 4178,
+      "000A22G1E": 14670,
+      "000A22G1F": 4718,
+      "000A22G1G": 60918,
+      "000A22G1R": 86434,
+      "000A22G1S": 6882
+    },
+    "offlineSpatialTotalMs": 171891,
+    "parserPlusConversionMs": 594409,
+    "archivedFrontBenchmark": {
+      "parserMs": 48266,
+      "offlineSpatialMs": 10068,
+      "conversionMs": 10422,
+      "legacyPipelineMs": 359292,
+      "unifiedParserPlusConversionMs": 58688,
+      "scope": "same drawing and candidate rules; parser and OCP timed separately; sequential measured segments, without HTTP upload/poll/download overhead"
+    },
+    "scope": "本轮用同一份 v1.1.3 六图 bundle 重新执行适配、OCP 和后台审图。统一解析耗时与旧前端提取耗时来自上轮实际测量。"
+  },
+  "fixes": {
+    "stepBounds": {
+      "previousFailed": {
+        "000A22G1B": 0,
+        "000A22G1E": 0,
+        "000A22G1F": 0,
+        "000A22G1G": 11,
+        "000A22G1R": 4,
+        "000A22G1S": 0
+      },
+      "currentFailed": {
+        "000A22G1B": 0,
+        "000A22G1E": 0,
+        "000A22G1F": 0,
+        "000A22G1G": 0,
+        "000A22G1R": 0,
+        "000A22G1S": 0
+      },
+      "rule": "空几何、轴向比例超过 1.1 且绝对差超过 20 mm，或近千倍，才拒绝。近似盒常规偏差记 warning。"
+    },
+    "mateCoordinates": {
+      "legacyField": "entityParametersAssembly uses the owning SolidWorks assembly frame in m",
+      "rootFields": "pointAssemblyMm/directionAssembly use main-root frame",
+      "maxMatchedEndpointErrorMm": 4.926223344762611e-11,
+      "legacyDedup": "typeName + sorted case-insensitive owning-assembly endpoint IDs; skip suppressed native mates, require a resolved non-suppressed leaf endpoint",
+      "scopeDifference": "E/G 旧版通过叶实例 GetMates 发现，v1.1.3 从各配置根的配合 feature 读取。每图有 4 个旧占位键，由无名 ? 端点构成，无法从原始记录确定身份。新版保留能解析的原生配合，不用旧存档裁剪。E/G 多出的 99/106 条仍需范围确认。"
+    }
+  },
+  "ruleComparison": {
+    "mode": "identical inputs and dry-run VLM, live standards disabled",
+    "count": 40,
+    "verdictMatches": 40,
+    "anchorMatches": 34,
+    "anchorMetric": "同文件、页、侧和证据类型内，双向计算矩形最近匹配的最大角点偏移。null 表示无可比矩形。",
+    "unmatchedRectGroups": [],
+    "rules": [
+      {
+        "ruleId": "CHAS-01",
+        "legacyVerdict": "fail",
+        "unifiedVerdict": "fail",
+        "verdictMatch": true,
+        "anchorsMatch": true,
+        "maxAnchorOffsetPt": 0.0
+      },
+      {
+        "ruleId": "CHAS-02",
+        "legacyVerdict": "skipped",
+        "unifiedVerdict": "skipped",
+        "verdictMatch": true,
+        "anchorsMatch": true,
+        "maxAnchorOffsetPt": null
+      },
+      {
+        "ruleId": "CHAS-03",
+        "legacyVerdict": "pass",
+        "unifiedVerdict": "pass",
+        "verdictMatch": true,
+        "anchorsMatch": false,
+        "maxAnchorOffsetPt": 0.2599999999999909,
+        "legacyConclusion": "宽／底横梁板厚已核对；短宽／底横梁对当前 20GP 不适用：1 项通过，1 项不适用，0 项不通过，0 项待确认",
+        "unifiedConclusion": "宽／底横梁板厚已核对；短宽／底横梁对当前 20GP 不适用：1 项通过，1 项不适用，0 项不通过，0 项待确认"
+      },
+      {
+        "ruleId": "CHAS-04",
+        "legacyVerdict": "pass",
+        "unifiedVerdict": "pass",
+        "verdictMatch": true,
+        "anchorsMatch": true,
+        "maxAnchorOffsetPt": 0.0
+      },
+      {
+        "ruleId": "DOOR-01",
+        "legacyVerdict": "pass",
+        "unifiedVerdict": "pass",
+        "verdictMatch": true,
+        "anchorsMatch": false,
+        "maxAnchorOffsetPt": 7.2700000000000955,
+        "legacyConclusion": "门铰链、门绳、门封铆钉已分为 3 个审查点：3 项通过，0 项不通过，0 项待确认",
+        "unifiedConclusion": "门铰链、门绳、门封铆钉已分为 3 个审查点：3 项通过，0 项不通过，0 项待确认"
+      },
+      {
+        "ruleId": "DOOR-02",
+        "legacyVerdict": "pass",
+        "unifiedVerdict": "pass",
+        "verdictMatch": true,
+        "anchorsMatch": false,
+        "maxAnchorOffsetPt": 4.850000000000023,
+        "legacyConclusion": "门封胶条包角、门封压条 ABS 材质已分为 2 个审查点：2 项通过，0 项不通过，0 项待确认",
+        "unifiedConclusion": "门封胶条包角、门封压条 ABS 材质已分为 2 个审查点：2 项通过，0 项不通过，0 项待确认"
+      },
+      {
+        "ruleId": "DOOR-03",
+        "legacyVerdict": "warning",
+        "unifiedVerdict": "warning",
+        "verdictMatch": true,
+        "anchorsMatch": true,
+        "maxAnchorOffsetPt": null
+      },
+      {
+        "ruleId": "DOOR-04",
+        "legacyVerdict": "warning",
+        "unifiedVerdict": "warning",
+        "verdictMatch": true,
+        "anchorsMatch": true,
+        "maxAnchorOffsetPt": 0.0
+      },
+      {
+        "ruleId": "DOOR-05",
+        "legacyVerdict": "warning",
+        "unifiedVerdict": "warning",
+        "verdictMatch": true,
+        "anchorsMatch": true,
+        "maxAnchorOffsetPt": 1.4210854715202004e-14
+      },
+      {
+        "ruleId": "DOOR-06",
+        "legacyVerdict": "pass",
+        "unifiedVerdict": "pass",
+        "verdictMatch": true,
+        "anchorsMatch": true,
+        "maxAnchorOffsetPt": 0.0
+      },
+      {
+        "ruleId": "FRONT-01",
+        "legacyVerdict": "pass",
+        "unifiedVerdict": "pass",
+        "verdictMatch": true,
+        "anchorsMatch": true,
+        "maxAnchorOffsetPt": 0.0
+      },
+      {
+        "ruleId": "FRONT-02",
+        "legacyVerdict": "pass",
+        "unifiedVerdict": "pass",
+        "verdictMatch": true,
+        "anchorsMatch": true,
+        "maxAnchorOffsetPt": 0.0
+      },
+      {
+        "ruleId": "FRONT-03",
+        "legacyVerdict": "skipped",
+        "unifiedVerdict": "skipped",
+        "verdictMatch": true,
+        "anchorsMatch": true,
+        "maxAnchorOffsetPt": 0.0
+      },
+      {
+        "ruleId": "FRONT-04",
+        "legacyVerdict": "fail",
+        "unifiedVerdict": "fail",
+        "verdictMatch": true,
+        "anchorsMatch": true,
+        "maxAnchorOffsetPt": 0.0
+      },
+      {
+        "ruleId": "GEN-01",
+        "legacyVerdict": "fail",
+        "unifiedVerdict": "fail",
+        "verdictMatch": true,
+        "anchorsMatch": false,
+        "maxAnchorOffsetPt": 2.4300000000000637,
+        "legacyConclusion": "16/41 项钣金件未找到与 BOM 一致的绑定厚度标注：000A22G1B 序号12 B250201（BOM 4.5mm）；000A22G1B 序号8 B150101（BOM 4mm）；000A22G1E 序号30 E410102（BOM 10mm）；000A22G1E 序号27 E290101（BOM 6mm）；000A22G1E 序号25 E250101（BOM 3mm）；000A22G1E 序号20 E190101（BOM 4mm）；000A22G1E 序号10 E080101（BOM 4mm）；000A22G1E 序号8 E070101（BOM 3mm）",
+        "unifiedConclusion": "16/41 项钣金件未找到与 BOM 一致的绑定厚度标注：000A22G1B 序号12 B250201（BOM 4.5mm）；000A22G1B 序号8 B150101（BOM 4mm）；000A22G1E 序号30 E410102（BOM 10mm）；000A22G1E 序号27 E290101（BOM 6mm）；000A22G1E 序号25 E250101（BOM 3mm）；000A22G1E 序号20 E190101（BOM 4mm）；000A22G1E 序号10 E080101（BOM 4mm）；000A22G1E 序号8 E070101（BOM 3mm）"
+      },
+      {
+        "ruleId": "GEN-02",
+        "legacyVerdict": "fail",
+        "unifiedVerdict": "fail",
+        "verdictMatch": true,
+        "anchorsMatch": true,
+        "maxAnchorOffsetPt": 5.684341886080802e-14
+      },
+      {
+        "ruleId": "GEN-03",
+        "legacyVerdict": "fail",
+        "unifiedVerdict": "fail",
+        "verdictMatch": true,
+        "anchorsMatch": false,
+        "maxAnchorOffsetPt": 1.1368683772161603e-13,
+        "legacyConclusion": "发现 6 个应焊连接未标注、3 条焊接符号绑定无效；已确认 66/72 个连接，3 张图缺少候选全集，展示 60 条图面标注：000A22G1E E011001↔J010101；000A22G1E E040101↔J010401；000A22G1E E290101↔J010401；000A22G1E E011001↔J010401；000A22G1E E040101↔E290101；000A22G1E E011001↔E290101；000A22G1B 第2条焊接标注绑定无效；000A22G1E 第29条焊接标注绑定无效；另有 1 项",
+        "unifiedConclusion": "发现 9 个应焊连接未标注、3 条焊接符号绑定无效；已确认 98/107 个连接，1 张图缺少候选全集，展示 50 条图面标注：000A22G1E E011001↔J010101；000A22G1E E040101↔J010401；000A22G1E E290101↔J010401；000A22G1E E011001↔J010401；000A22G1E E040101↔E290101；000A22G1E E011001↔E290101；000A22G1F F052001↔J010301；000A22G1F F052001↔F060002；另有 4 项"
+      },
+      {
+        "ruleId": "MAN-01",
+        "legacyVerdict": "fail",
+        "unifiedVerdict": "fail",
+        "verdictMatch": true,
+        "anchorsMatch": true,
+        "maxAnchorOffsetPt": 0.0
+      },
+      {
+        "ruleId": "MAN-02",
+        "legacyVerdict": "warning",
+        "unifiedVerdict": "warning",
+        "verdictMatch": true,
+        "anchorsMatch": true,
+        "maxAnchorOffsetPt": null
+      },
+      {
+        "ruleId": "MAN-03",
+        "legacyVerdict": "warning",
+        "unifiedVerdict": "warning",
+        "verdictMatch": true,
+        "anchorsMatch": true,
+        "maxAnchorOffsetPt": null
+      },
+      {
+        "ruleId": "MAN-04",
+        "legacyVerdict": "fail",
+        "unifiedVerdict": "fail",
+        "verdictMatch": true,
+        "anchorsMatch": true,
+        "maxAnchorOffsetPt": null
+      },
+      {
+        "ruleId": "MAN-05",
+        "legacyVerdict": "warning",
+        "unifiedVerdict": "warning",
+        "verdictMatch": true,
+        "anchorsMatch": true,
+        "maxAnchorOffsetPt": null
+      },
+      {
+        "ruleId": "MAN-06",
+        "legacyVerdict": "fail",
+        "unifiedVerdict": "fail",
+        "verdictMatch": true,
+        "anchorsMatch": true,
+        "maxAnchorOffsetPt": null
+      },
+      {
+        "ruleId": "MAN-07",
+        "legacyVerdict": "fail",
+        "unifiedVerdict": "fail",
+        "verdictMatch": true,
+        "anchorsMatch": true,
+        "maxAnchorOffsetPt": null
+      },
+      {
+        "ruleId": "MAN-08",
+        "legacyVerdict": "warning",
+        "unifiedVerdict": "warning",
+        "verdictMatch": true,
+        "anchorsMatch": true,
+        "maxAnchorOffsetPt": null
+      },
+      {
+        "ruleId": "ROOF-01",
+        "legacyVerdict": "pass",
+        "unifiedVerdict": "pass",
+        "verdictMatch": true,
+        "anchorsMatch": true,
+        "maxAnchorOffsetPt": 0.0
+      },
+      {
+        "ruleId": "SIDE-01",
+        "legacyVerdict": "pass",
+        "unifiedVerdict": "pass",
+        "verdictMatch": true,
+        "anchorsMatch": true,
+        "maxAnchorOffsetPt": 2.842170943040401e-14
+      },
+      {
+        "ruleId": "SIDE-02",
+        "legacyVerdict": "pass",
+        "unifiedVerdict": "pass",
+        "verdictMatch": true,
+        "anchorsMatch": false,
+        "maxAnchorOffsetPt": 0.4399999999999977,
+        "legacyConclusion": "局部视图 C 已用 SEALING AT HEAD AND TAIL + TYP 标注通风器铆钉打胶，6 颗 HUCK-BOLT 与 BOM 一致",
+        "unifiedConclusion": "局部视图 C 已用 SEALING AT HEAD AND TAIL + TYP 标注通风器铆钉打胶，6 颗 HUCK-BOLT 与 BOM 一致"
+      },
+      {
+        "ruleId": "SIDE-03",
+        "legacyVerdict": "pass",
+        "unifiedVerdict": "pass",
+        "verdictMatch": true,
+        "anchorsMatch": true,
+        "maxAnchorOffsetPt": 7.105427357601002e-15
+      },
+      {
+        "ruleId": "TM-01",
+        "legacyVerdict": "warning",
+        "unifiedVerdict": "warning",
+        "verdictMatch": true,
+        "anchorsMatch": true,
+        "maxAnchorOffsetPt": null
+      },
+      {
+        "ruleId": "TM-02",
+        "legacyVerdict": "warning",
+        "unifiedVerdict": "warning",
+        "verdictMatch": true,
+        "anchorsMatch": true,
+        "maxAnchorOffsetPt": null
+      },
+      {
+        "ruleId": "TM-03",
+        "legacyVerdict": "warning",
+        "unifiedVerdict": "warning",
+        "verdictMatch": true,
+        "anchorsMatch": true,
+        "maxAnchorOffsetPt": null
+      },
+      {
+        "ruleId": "TM-04",
+        "legacyVerdict": "warning",
+        "unifiedVerdict": "warning",
+        "verdictMatch": true,
+        "anchorsMatch": true,
+        "maxAnchorOffsetPt": null
+      },
+      {
+        "ruleId": "TM-05",
+        "legacyVerdict": "warning",
+        "unifiedVerdict": "warning",
+        "verdictMatch": true,
+        "anchorsMatch": true,
+        "maxAnchorOffsetPt": null
+      },
+      {
+        "ruleId": "TM-06",
+        "legacyVerdict": "warning",
+        "unifiedVerdict": "warning",
+        "verdictMatch": true,
+        "anchorsMatch": true,
+        "maxAnchorOffsetPt": null
+      },
+      {
+        "ruleId": "TOT-01",
+        "legacyVerdict": "pass",
+        "unifiedVerdict": "pass",
+        "verdictMatch": true,
+        "anchorsMatch": true,
+        "maxAnchorOffsetPt": 0.0
+      },
+      {
+        "ruleId": "TOT-02",
+        "legacyVerdict": "pass",
+        "unifiedVerdict": "pass",
+        "verdictMatch": true,
+        "anchorsMatch": true,
+        "maxAnchorOffsetPt": null
+      },
+      {
+        "ruleId": "TOT-03",
+        "legacyVerdict": "warning",
+        "unifiedVerdict": "warning",
+        "verdictMatch": true,
+        "anchorsMatch": true,
+        "maxAnchorOffsetPt": null
+      },
+      {
+        "ruleId": "TOT-04",
+        "legacyVerdict": "pass",
+        "unifiedVerdict": "pass",
+        "verdictMatch": true,
+        "anchorsMatch": true,
+        "maxAnchorOffsetPt": null
+      },
+      {
+        "ruleId": "TOT-05",
+        "legacyVerdict": "pass",
+        "unifiedVerdict": "pass",
+        "verdictMatch": true,
+        "anchorsMatch": true,
+        "maxAnchorOffsetPt": 7.105427357601002e-15
+      }
+    ]
+  },
+  "investigations": {
+    "interference": {
+      "samples": {
+        "000A22G1B": [
+          {
+            "components": [
+              "MB090101_叉槽模块-1/B220101_叉槽侧梁-3",
+              "MB090101_叉槽模块-1/B240101_叉槽顶板-2"
+            ],
+            "assemblyBoundsMm": [
+              [
+                -2214.0,
+                17.0,
+                -1141.5,
+                -2169.0,
+                139.0,
+                1141.5
+              ],
+              [
+                -2173.0,
+                136.0,
+                -1135.0,
+                -1805.0,
+                139.0,
+                1135.0
+              ]
+            ],
+            "interferenceBoundsMm": [
+              -2173.0,
+              136.0,
+              -1134.0,
+              -2171.858572,
+              137.0,
+              1134.0
+            ],
+            "interferenceVolumeMm3": 1360.54274,
+            "checkedUsingArchivedTransformsAndSeparateSolidPairsMm3": 1360.54274,
+            "solidCounts": [
+              1,
+              1
+            ],
+            "legacyTransformScale": [
+              1,
+              1
+            ],
+            "legacyInterfering": false
+          },
+          {
+            "components": [
+              "MB090101_叉槽模块-1/B220101_叉槽侧梁-1",
+              "MB090101_叉槽模块-1/B240101_叉槽顶板-1"
+            ],
+            "assemblyBoundsMm": [
+              [
+                -4294.0,
+                17.0,
+                -1141.5,
+                -4249.0,
+                139.0,
+                1141.5
+              ],
+              [
+                -4253.0,
+                136.0,
+                -1135.0,
+                -3885.0,
+                139.0,
+                1135.0
+              ]
+            ],
+            "interferenceBoundsMm": [
+              -4253.0,
+              136.0,
+              -1134.0,
+              -4251.858572,
+              137.0,
+              1134.0
+            ],
+            "interferenceVolumeMm3": 1360.54274,
+            "checkedUsingArchivedTransformsAndSeparateSolidPairsMm3": 1360.54274,
+            "solidCounts": [
+              1,
+              1
+            ],
+            "legacyTransformScale": [
+              1,
+              1
+            ],
+            "legacyInterfering": false
+          }
+        ],
+        "000A22G1E": [
+          {
+            "components": [
+              "ME020106_门框模块-1/E100007_门封胶条-1",
+              "ME020106_门框模块-1/E240101_门竖梁-8"
+            ],
+            "assemblyBoundsMm": [
+              [
+                -6011.5,
+                142.0,
+                -1185.0,
+                -5968.0,
+                2467.0,
+                1185.0
+              ],
+              [
+                -6001.0,
+                178.0,
+                -109.0,
+                -5951.0,
+                2426.0,
+                -9.0
+              ]
+            ],
+            "interferenceBoundsMm": [
+              -6001.0,
+              178.0,
+              -24.0,
+              -5968.978362,
+              2426.0,
+              -9.0
+            ],
+            "interferenceVolumeMm3": 54719.707731,
+            "checkedUsingArchivedTransformsAndSeparateSolidPairsMm3": 54719.707731,
+            "solidCounts": [
+              8,
+              1
+            ],
+            "legacyTransformScale": [
+              1,
+              1
+            ],
+            "legacyInterfering": false
+          },
+          {
+            "components": [
+              "ME020106_门框模块-1/E100007_门封胶条-1",
+              "ME020106_门框模块-1/E120004_门封压条-竖-24"
+            ],
+            "assemblyBoundsMm": [
+              [
+                -6011.5,
+                142.0,
+                -1185.0,
+                -5968.0,
+                2467.0,
+                1185.0
+              ],
+              [
+                -6004.5,
+                184.5,
+                -3.739279,
+                -5972.5,
+                2426.5,
+                5.574067
+              ]
+            ],
+            "interferenceBoundsMm": [
+              -6004.5,
+              184.5,
+              -3.739279,
+              -5973.097604,
+              2426.5,
+              5.574067
+            ],
+            "interferenceVolumeMm3": 11149.681549,
+            "checkedUsingArchivedTransformsAndSeparateSolidPairsMm3": 11149.681544,
+            "solidCounts": [
+              8,
+              1
+            ],
+            "legacyTransformScale": [
+              1,
+              1
+            ],
+            "legacyInterfering": false
+          }
+        ]
+      },
+      "conclusion": "四对用归档 SolidWorks 矩阵重新定位 STEP，再逐实体两两求交，体积与整形求交一致。验证为导出几何的实体穿插，排除抽检中的镜像变换和多实体聚合误算。旧 COM 四对均报无干涉。橡胶压配/设计意图需要工程审核。"
+    },
+    "dimensionAndCandidateCap": {
+      "totalAssemblyDimension": {
+        "view": "剖面视图 D-D",
+        "annotationName": "RD1",
+        "legacySelectionName": "RD1@工程图视图22",
+        "legacyValue": [
+          1160.999999999997
+        ],
+        "legacyText": "",
+        "unifiedAnnotationId": "85c0a121c1568233",
+        "persistentRefDrawing": "UEYAAAIAAAD//v8AAAAAAP//AQAOAG1vRGlzcE9ialJlZl9jAAAAAJcQAACyAgAADgAAAA==",
+        "unifiedVisible": 3,
+        "positionSheetMm": [
+          -22.60847069174571,
+          171.40250386870358,
+          -39.45331851849381
+        ],
+        "unifiedAttachmentStates": [
+          "dangling-or-null",
+          "dangling-or-null"
+        ],
+        "unifiedDimensionPayload": false,
+        "conclusion": "上游只返回标注库存，两个附件均悬空。完整尺寸记录和显示值缺失，不能从 STEP 恢复，保留 159。"
+      },
+      "doorCandidateCap": {
+        "componentLegacyIdDifferences": 0,
+        "runs": [
+          {
+            "inputs": "legacyComponents",
+            "maxPairs": 300,
+            "count": 3274,
+            "matchedArchivedPairs": 3274
+          },
+          {
+            "inputs": "unifiedComponents",
+            "maxPairs": 300,
+            "count": 3274,
+            "matchedArchivedPairs": 3274
+          },
+          {
+            "inputs": "legacyComponents",
+            "maxPairs": 336,
+            "count": 3306,
+            "matchedArchivedPairs": 3306
+          },
+          {
+            "inputs": "unifiedComponents",
+            "maxPairs": 336,
+            "count": 3306,
+            "matchedArchivedPairs": 3306
+          }
+        ],
+        "conclusion": "旧存档多出的 32 对全部来自 DOOR-SEAL-HINGE-AND-SHIM。现行 300 上限下两套组件均为 3274。只在内存把上限设为 336 即与旧存档 3306 对完全匹配。保留现行配置和 3274 对。"
+      }
+    },
+    "annotationPosition": {
+      "note": "细节项目232",
+      "view": "剖面视图 C-C",
+      "text": "SECTION \r\n",
+      "positionsM": {
+        "archived": [
+          0.24959995125790005,
+          0.10546316560099991,
+          0
+        ],
+        "legacyRerun": [
+          0.24959995125790005,
+          0.10546316560099991,
+          0
+        ],
+        "unifiedFrontOnly": [
+          0.24959995125790008,
+          0.00944941835976269,
+          0.0
+        ],
+        "unifiedFull": [
+          0.24959995125790005,
+          0.10546316560099991,
+          0.0
+        ]
+      },
+      "offsetFromArchivePt": {
+        "archived": 0.0,
+        "legacyRerun": 0.0,
+        "unifiedFrontOnly": 272.1649528098063,
+        "unifiedFull": 0.0
+      },
+      "conclusion": "旧存档和旧重跑的坐标相同。272.16 pt 出现在前端单包解析结果，整包解析恢复旧坐标。已查实差异在上游单包/整包输出，适配层只做单位换算。服务内部为何移动注记尚未证实。"
+    },
+    "seamSegments": {
+      "samples": [
+        {
+          "components": [
+            "MF020101_前墙板模块-1/F080101_前墙板-1",
+            "MF040101_前槛模块-1/F140401_20前端下梁-1"
+          ],
+          "legacySegments": 28,
+          "unifiedSegments": 68,
+          "legacyLengthMm": 873.8868091824719,
+          "unifiedLengthMm": 1581.6284544967193,
+          "legacyEndpointKeysRetained": 28,
+          "addedBySource": {
+            "section:GeomAbs_Line": 24,
+            "section:GeomAbs_Circle": 16
+          }
+        },
+        {
+          "components": [
+            "MF020101_前墙板模块-1/F080101_前墙板-2",
+            "MF040101_前槛模块-1/F140401_20前端下梁-1"
+          ],
+          "legacySegments": 28,
+          "unifiedSegments": 68,
+          "legacyLengthMm": 873.8868091824728,
+          "unifiedLengthMm": 1581.62845449672,
+          "legacyEndpointKeysRetained": 28,
+          "addedBySource": {
+            "section:GeomAbs_Line": 24,
+            "section:GeomAbs_Circle": 16
+          }
+        }
+      ],
+      "conclusion": "对两对实例重新执行 OCP Section 和双向直边贴面，按 0.01 mm 端点键对比。新增段的来源和曲线类别已列出。沿用现有几何输出，段数和长度仍需业务确认。"
+    }
+  },
+  "remaining": [
+    "总装 RD1 完整尺寸未由 v1.1.3 导出。",
+    "6 条规则证据定位对照不同。",
+    "配合覆盖与焊缝候选口径待终审。"
+  ],
+  "legacyArtifactsRetained": true,
+  "frontSameRulesRerun": {
+    "apiCounts": {
+      "legacy": {
+        "sheets": 1,
+        "views": 6,
+        "properties": 64,
+        "referencedComponents": 175,
+        "notes": 51,
+        "weldSymbols": 17,
+        "dimensions": 67,
+        "tables": 1,
+        "annotations": 160
+      },
+      "unified": {
+        "sheets": 1,
+        "views": 6,
+        "properties": 64,
+        "referencedComponents": 175,
+        "notes": 51,
+        "weldSymbols": 17,
+        "dimensions": 67,
+        "tables": 1,
+        "annotations": 160
+      }
+    },
+    "mates": {
+      "legacy": 33,
+      "unified": 33,
+      "matched": 33,
+      "endpointPositionErrorMm": {
+        "samples": 66,
+        "mean": 2.02121568640328e-14,
+        "median": 0.0,
+        "max": 6.661338147750939e-13
+      }
+    },
+    "pairs": {
+      "legacy": 357,
+      "unified": 357,
+      "matched": 357,
+      "classification": {
+        "adjacent": {
+          "samples": 357,
+          "agreement": 1.0,
+          "knownSamples": 52,
+          "knownAgreement": 1.0,
+          "transitions": {
+            "False->False": 6,
+            "None->None": 305,
+            "True->True": 46
+          }
+        },
+        "touching": {
+          "samples": 357,
+          "agreement": 1.0,
+          "knownSamples": 52,
+          "knownAgreement": 1.0,
+          "transitions": {
+            "False->False": 10,
+            "None->None": 305,
+            "True->True": 42
+          }
+        },
+        "interfering": {
+          "samples": 357,
+          "agreement": 1.0,
+          "knownSamples": 52,
+          "knownAgreement": 1.0,
+          "transitions": {
+            "False->False": 52,
+            "None->None": 305
+          }
+        }
+      },
+      "minimumDistanceErrorMm": {
+        "samples": 52,
+        "mean": 1.8027747687601076e-13,
+        "median": 1.4377388168895777e-14,
+        "max": 1.5828176375913865e-12
+      },
+      "distanceStatuses": {
+        "BROAD_PHASE_ONLY": 305,
+        "OK": 52
+      },
+      "seamCountError": {
+        "samples": 357,
+        "mean": 0.7675070028011205,
+        "median": 0,
+        "max": 40
+      }
+    }
+  }
+}

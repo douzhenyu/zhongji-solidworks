@@ -1,0 +1,67 @@
+{
+  "scope": {
+    "drawingNumber": "000A22G1B",
+    "drawingVersion": "21A-00",
+    "containerType": "20GP",
+    "description": "20GP bottom-frame drawing-wide structural and process candidates"
+  },
+  "processAnalysis": {
+    "strategy": "rules-bounded-candidates",
+    "maxCandidatePairs": 500,
+    "requiresMetalPair": false,
+    "mechanicalFastenerExclusionPathContains": [],
+    "candidateGroups": [
+      {
+        "id": "BASE-WELD-CROSSMEMBER-TO-SIDE-RAIL",
+        "process": "WELD",
+        "componentAPathContains": [
+          "B070101_宽边底横梁",
+          "B080101_底横梁"
+        ],
+        "componentBPathContains": [
+          "B130306_底侧梁"
+        ],
+        "maxPairs": 40
+      },
+      {
+        "id": "BASE-WELD-WIDE-CROSSMEMBER-WEB",
+        "process": "WELD",
+        "componentAPathContains": [
+          "B070101_宽边底横梁"
+        ],
+        "componentBPathContains": [
+          "B150101_宽底横梁加强板"
+        ],
+        "maxPairs": 20
+      },
+      {
+        "id": "BASE-WELD-FORK-POCKET",
+        "process": "WELD",
+        "componentAPathContains": [
+          "B220101_叉槽侧梁",
+          "B230101_叉槽底板"
+        ],
+        "componentBPathContains": [
+          "B240101_叉槽顶板",
+          "B250201_叉槽补强板"
+        ],
+        "maxPairs": 80
+      },
+      {
+        "id": "BASE-SEAL-FLOOR-PERIMETER",
+        "process": "SEALING",
+        "componentAPathContains": [
+          "B103001_胶合板",
+          "B103003_胶合板"
+        ],
+        "componentBPathContains": [
+          "B130306_底侧梁",
+          "B070101_宽边底横梁",
+          "B080101_底横梁",
+          "B110001_地板中梁"
+        ],
+        "maxPairs": 160
+      }
+    ]
+  }
+}

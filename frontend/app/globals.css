@@ -1,0 +1,234 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Design Tokens —— 唯一颜色/字号/阴影来源（design-tokens.json v1.1.0，浅色优先）。
+ * 深色变体已预留：html[data-theme='dark'] 覆盖，本次不启用。
+ */
+:root {
+  /* color */
+  --bg: #f7f8fa;
+  --surface: #ffffff;
+  --surface-elevated: #ffffff;
+  --surface-warm: #f1f3f6;
+  --fg: #191d24;
+  --fg-2: #3d4653;
+  --muted: #6b7280;
+  --meta: #9aa3af;
+  --accent: #2563eb;
+  --accent-on: #ffffff;
+  --accent-hover: #1d4ed8;
+  --accent-active: #1e40af;
+  --accent-bg: rgba(37, 99, 235, 0.1);
+  --accent-bg-soft: rgba(37, 99, 235, 0.06);
+  --border: #e2e5ea;
+  --border-soft: #eef0f3;
+  --success: #15803d;
+  --success-strong: #16a34a;
+  --success-bg: rgba(21, 128, 61, 0.1);
+  --warn: #b45309;
+  --warn-strong: #d97706;
+  --warn-bg: rgba(180, 83, 9, 0.1);
+  --danger: #dc2626;
+  --danger-bg: rgba(220, 38, 38, 0.1);
+  --info: #2563eb;
+  --highlight-evidence: rgba(217, 119, 6, 0.14);
+  --highlight-evidence-border: #b45309;
+  --muted-bg: rgba(107, 114, 128, 0.1);
+
+  /* font */
+  --font-display: 'Inter', 'Noto Sans SC', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-body: 'Inter', 'Noto Sans SC', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'SF Mono', monospace;
+
+  /* shadow */
+  --elev-flat: none;
+  --elev-ring: 0 0 0 1px #e2e5ea;
+  --elev-raised: 0 1px 3px rgba(16, 24, 40, 0.06), 0 4px 12px rgba(16, 24, 40, 0.08);
+  --focus-ring: 0 0 0 2px rgba(37, 99, 235, 0.35);
+
+  /* layout */
+  --sidebar-width: 56px;
+  --panel-middle: 380px;
+  --panel-right: 480px;
+  --panel-min-left: 360px;
+}
+
+html[data-theme='dark'] {
+  --bg: #0b0d10;
+  --surface: #13151a;
+  --surface-elevated: #1a1d23;
+  --surface-warm: #181b21;
+  --fg: #e8eaed;
+  --fg-2: #c2c6ce;
+  --muted: #8b919c;
+  --meta: #5a6070;
+  --border: #242830;
+  --border-soft: rgba(255, 255, 255, 0.06);
+  --success: #22c55e;
+  --warn: #eab308;
+  --danger: #ef4444;
+  --highlight-evidence: rgba(234, 179, 8, 0.15);
+  --highlight-evidence-border: #eab308;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: rgba(37, 99, 235, 0.16);
+}
+
+/* 键盘焦点环（所有可交互元素统一） */
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: 6px;
+}
+
+/* ============ 证据高亮（SPEC §8 / uiux.md §7）============ */
+.ev-rect {
+  position: absolute;
+  border: 2px solid var(--highlight-evidence-border);
+  background: var(--highlight-evidence);
+  border-radius: 2px; /* 工程图纸用锐角 */
+  pointer-events: auto;
+  cursor: pointer;
+  transition:
+    opacity 150ms cubic-bezier(0.2, 0, 0, 1),
+    transform 150ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.ev-rect--enter {
+  opacity: 0;
+  transform: scale(1.02);
+}
+
+.ev-rect--active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.ev-rect--fade {
+  opacity: 0;
+  transition: opacity 400ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* 淡出后的常驻锚点（1px dotted） */
+.ev-anchor {
+  position: absolute;
+  border: 1px dotted var(--highlight-evidence-border);
+  background: transparent;
+  border-radius: 2px;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* 证据序号角标 */
+.ev-badge {
+  position: absolute;
+  top: -14px;
+  left: -8px;
+  min-width: 14px;
+  height: 16px;
+  padding: 0 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent);
+  color: var(--accent-on);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* 首次进入审图页的脉冲引导环（600ms，仅一次） */
+.ev-pulse {
+  animation: ev-pulse 600ms cubic-bezier(0.2, 0, 0, 1) forwards;
+}
+
+@keyframes ev-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(180, 83, 9, 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 18px rgba(180, 83, 9, 0);
+  }
+}
+
+/* ============ 通用动画 ============ */
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-in-up {
+  animation: fade-in-up 300ms cubic-bezier(0.2, 0, 0, 1) forwards;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.icon-spin {
+  animation: spin 1s linear infinite;
+}
+
+/* ============ 滚动条（浅色细轨）============ */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--meta) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--meta);
+}
+
+/* PDF 画布容器 */
+.pdf-canvas-wrap canvas {
+  display: block;
+}
+
+/* 减少动效偏好：瞬时跳转，无动画 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
